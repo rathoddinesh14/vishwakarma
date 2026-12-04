@@ -1,5 +1,67 @@
 include(FetchContent)
 
+# -------------------------------
+# Aryabhatta - Mathematics dependency
+# -------------------------------
+
+function(vishwakarma_resolve_aryabhatta)
+    option(
+        VISHWAKARMA_FETCH_ARYABHATTA
+        "Fetch Aryabhatta when no installed package is available"
+        ON
+    )
+
+    set(
+        VISHWAKARMA_ARYABHATTA_GIT_TAG
+        "04408d3f001c037364f98807a2dca097b693c012"
+        CACHE STRING
+        "Aryabhatta Git commit or tag"
+    )
+
+    # Prefer an installed Aryabhatta package.
+    find_package(Aryabhatta CONFIG QUIET)
+
+    if(TARGET ARYABHATTA::Math)
+        message(STATUS "Using installed Aryabhatta::Math")
+        return()
+    endif()
+
+    if(NOT VISHWAKARMA_FETCH_ARYABHATTA)
+        message(FATAL_ERROR
+            "Aryabhatta was not found. Install Aryabhatta "
+            "or enable VISHWAKARMA_FETCH_ARYABHATTA"
+        )
+    endif()
+
+    message(STATUS "Fetching Aryabhatta mathematics library")
+
+    # Disable Aryabhatta's standalone test suite.
+    set(
+        ARYABHATTA_BUILD_TESTS
+        OFF
+        CACHE BOOL
+        "Disable Aryabhatta tests when used as a dependency"
+        FORCE
+    )
+
+    FetchContent_Declare(
+        aryabhatta
+        GIT_REPOSITORY
+            https://github.com/rathoddinesh14/Aryabhatta.git
+        GIT_TAG
+            ${VISHWAKARMA_ARYABHATTA_GIT_TAG}
+    )
+
+    FetchContent_MakeAvailable(aryabhatta)
+
+    if(NOT TARGET Aryabhatta::Math)
+        message(FATAL_ERROR
+            "Aryabhatta did not define Aryabhatta::Math"
+        )
+    endif()
+
+endfunction()
+
 function(vishwakarma_resolve_glfw)
     find_package(glfw3 3.3 CONFIG QUIET)
 

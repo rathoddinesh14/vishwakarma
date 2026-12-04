@@ -13,6 +13,8 @@ include(cmake/CompilerWarnings.cmake)
 
 find_package(OpenGL REQUIRED)
 find_package(Threads REQUIRED)
+
+vishwakarma_resolve_aryabhatta()
 vishwakarma_resolve_glfw()
 
 add_library(vishwakarma_graphics STATIC
@@ -29,6 +31,9 @@ target_include_directories(vishwakarma_graphics
         $<INSTALL_INTERFACE:include>
 )
 target_link_libraries(vishwakarma_graphics
+    PUBLIC
+        Aryabhatta::Math
+
     PRIVATE
         ${VISHWAKARMA_GLFW_TARGET}
         OpenGL::GL

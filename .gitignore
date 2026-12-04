@@ -1,0 +1,73 @@
+# Build outputs
+/build/
+/Build/
+/build-*/
+/cmake-build-*/
+
+# CMake generated files
+CMakeCache.txt
+CMakeFiles/
+CTestTestfile.cmake
+cmake_install.cmake
+compile_commands.json
+install_manifest.txt
+Testing/
+
+# CMake presets
+CMakeUserPresets.json
+
+# Compiled objects and dependencies
+*.o
+*.obj
+*.lo
+*.slo
+*.d
+
+# Static and shared libraries
+*.a
+*.la
+*.lai
+*.lib
+*.so
+*.so.*
+*.dylib
+*.dll
+
+# Executables
+*.exe
+*.out
+*.app
+
+# Debug and linker files
+*.pdb
+*.ilk
+*.dwo
+*.gch
+*.pch
+
+# Editor and IDE files
+.vscode/
+.idea/
+*.suo
+*.user
+*.ncb
+*.sln.docstates
+*.VC.db
+*.VC.VC.opendb
+
+# OS metadata
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+
+# Local caches and temporary files
+.cache/
+*.tmp
+*.temp
+*.log
+*.bak
+*.swp
+*.swo
