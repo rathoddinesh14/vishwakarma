@@ -16,18 +16,39 @@
         "VISHWAKARMA_BUILD_SAMPLES": "ON",
         "VISHWAKARMA_BUILD_TESTS": "ON"
       }
+    },
+    {
+      "name": "linux-ninja-coverage",
+      "displayName": "Linux Ninja (Coverage)",
+      "inherits": "linux-ninja",
+      "binaryDir": "${sourceDir}/build/linux-ninja-coverage",
+      "cacheVariables": {
+        "CMAKE_C_FLAGS": "--coverage",
+        "CMAKE_CXX_FLAGS": "--coverage"
+      }
     }
   ],
   "buildPresets": [
     {
       "name": "linux-ninja",
       "configurePreset": "linux-ninja"
+    },
+    {
+      "name": "linux-ninja-coverage",
+      "configurePreset": "linux-ninja-coverage"
     }
   ],
   "testPresets": [
     {
       "name": "linux-ninja",
       "configurePreset": "linux-ninja",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "linux-ninja-coverage",
+      "configurePreset": "linux-ninja-coverage",
       "output": {
         "outputOnFailure": true
       }

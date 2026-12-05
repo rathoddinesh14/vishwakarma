@@ -22,6 +22,8 @@ add_library(vishwakarma_graphics STATIC
     src/graphics/DeviceFactory.cpp
     src/backends/opengl/OpenGLDevice.cpp
     src/backends/opengl/GlLoader.cpp
+
+    src/camera/core/CameraPose.cpp
 )
 add_library(Vishwakarma::Graphics ALIAS vishwakarma_graphics)
 

@@ -46,7 +46,10 @@ CMakeUserPresets.json
 *.pch
 
 # Editor and IDE files
-.vscode/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+!.vscode/tasks.json
 .idea/
 *.suo
 *.user
