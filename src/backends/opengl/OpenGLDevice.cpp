@@ -222,9 +222,21 @@ void OpenGLDevice::resize(int width, int height) {
 
 void OpenGLDevice::beginFrame(const Color& clearColor) {
     makeContextCurrent();
-    applyDepthState();
-    m_gl.clearColor(clearColor[0], clearColor[1], clearColor[2], clearColor[3]);
+
+    // Always clear depth, even when depth writes are disabled.
+    m_gl.depthMask(GL_TRUE);
+
+    m_gl.clearColor(
+        clearColor[0],
+        clearColor[1],
+        clearColor[2],
+        clearColor[3]
+    );
+
     m_gl.clear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+    // Restore the configured depth state for rendering.
+    applyDepthState();
 }
 
 void OpenGLDevice::setViewProjectionMatrix(const aryabhatta::math::Mat4& matrix) {
