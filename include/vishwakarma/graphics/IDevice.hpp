@@ -21,7 +21,12 @@ public:
     virtual void resize(int width, int height) = 0;
     virtual void beginFrame(const Color& clearColor) = 0;
 
-    /// Sets projection * view. Identity is the default.
+    /**
+     * @brief Sets projection * view.
+     *
+     * Identity is the default. The matrix is uploaded by the backend before
+     * subsequent draws.
+     */
     virtual void setViewProjectionMatrix(const aryabhatta::math::Mat4& matrix) = 0;
 
     /// Sets depth test, write mask, and comparison operation for subsequent frames.

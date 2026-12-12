@@ -6,6 +6,7 @@
 #include <numbers>
 #include <stdexcept>
 
+/// OrbitController implements target-relative orbit, pan, and zoom state.
 namespace vishwakarma::camera
 {
 
@@ -129,6 +130,7 @@ void OrbitController::orbit(float yaw_delta_radians, float pitch_delta_radians)
 
     const float next_yaw = yaw_ + yaw_delta_radians;
     const float next_pitch = pitch_ + pitch_delta_radians;
+    // Validate the combined result before wrapping or clamping state.
     require_finite(next_yaw, "resulting yaw");
     require_finite(next_pitch, "resulting pitch");
 
@@ -175,6 +177,7 @@ void OrbitController::zoom(float logarithmic_delta)
 
 void OrbitController::apply(Camera& camera) const
 {
+    // Compose local yaw/pitch rotations, then place the camera on the orbit sphere.
     const auto yaw_rotation =
         aryabhatta::math::angle_axis(yaw_, Vec3{0.0F, 1.0F, 0.0F});
     const auto pitch_rotation =

@@ -4,6 +4,7 @@
 #include <cmath>
 #include <stdexcept>
 
+/// CameraPose owns an Euler-independent world-space position and orientation.
 namespace vishwakarma::camera
 {
 

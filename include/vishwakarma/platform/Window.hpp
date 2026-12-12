@@ -20,9 +20,14 @@ struct WindowDesc {
     std::string title = "Vishwakarma";
     bool resizable = true;
     bool debugContext = false;
+    /// Requested depth-buffer size; 24 bits by default.
     int depthBits = 24;
 };
 
+/// Owns a GLFW window and its OpenGL context.
+///
+/// All windows and devices must be created, used, and destroyed on the thread
+/// that creates the first GLFW window (normally the application main thread).
 class Window {
 public:
     explicit Window(const WindowDesc& desc);

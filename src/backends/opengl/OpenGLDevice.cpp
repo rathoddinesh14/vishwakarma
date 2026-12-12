@@ -14,6 +14,7 @@
 
 #include <GLFW/glfw3.h>
 
+/// OpenGL implementation of the backend-neutral graphics device contract.
 namespace vishwakarma::graphics {
 namespace {
 

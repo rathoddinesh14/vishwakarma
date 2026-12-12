@@ -4,6 +4,7 @@
 #include <numbers>
 #include <stdexcept>
 
+/// Perspective projection matrix construction and parameter validation.
 namespace vishwakarma::camera
 {
 namespace

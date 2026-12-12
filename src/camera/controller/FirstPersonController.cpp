@@ -6,6 +6,7 @@
 #include <stdexcept>
 #include <string>
 
+/// FirstPersonController implements yaw/pitch walking-style camera movement.
 namespace vishwakarma::camera
 {
 
@@ -93,6 +94,7 @@ void FirstPersonController::look(
 
     const float next_yaw = yaw_ + yaw_delta_radians;
     const float next_pitch = pitch_ + pitch_delta_radians;
+    // Reject overflow in the final state, then wrap yaw and clamp pitch.
     require_finite(next_yaw, "resulting yaw");
     require_finite(next_pitch, "resulting pitch");
 
@@ -130,6 +132,7 @@ void FirstPersonController::move_world_up(float world_units)
 void FirstPersonController::move_world(const Vec3& displacement)
 {
     require_finite(displacement, "world displacement");
+    // Preserve the previous position if the world-space addition would overflow.
     const Vec3 next_position = position_ + displacement;
     require_finite(next_position, "resulting position");
     position_ = next_position;

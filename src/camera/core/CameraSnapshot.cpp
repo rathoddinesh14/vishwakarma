@@ -1,6 +1,7 @@
 
 #include <vishwakarma/camera/core/CameraSnapshot.hpp>
 
+/// CameraSnapshot copies every rendering-facing pose value on construction.
 namespace vishwakarma::camera
 {
 
@@ -10,6 +11,7 @@ CameraSnapshot::CameraSnapshot(const CameraPose& pose)
       world_matrix_(pose.world_matrix()),
       view_matrix_(pose.view_matrix())
 {
+    // The copy is complete: later CameraPose mutations cannot affect this view.
 }
 
 const CameraSnapshot::Vec3& CameraSnapshot::position() const noexcept

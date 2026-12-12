@@ -1,5 +1,6 @@
 #include <vishwakarma/camera/core/Camera.hpp>
 
+/// Implementation of the device-independent Camera facade.
 namespace vishwakarma::camera
 {
 

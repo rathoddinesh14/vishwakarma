@@ -3,6 +3,7 @@
 #include <cmath>
 #include <stdexcept>
 
+/// Orthographic projection matrix construction and bounds validation.
 namespace vishwakarma::camera
 {
 namespace
@@ -45,6 +46,7 @@ void OrthographicProjection::set_bounds(
     float near_plane,
     float far_plane)
 {
+    // Validate the complete replacement before changing any stored bound.
     validate(left, right, bottom, top, near_plane, far_plane);
 
     left_ = left;
@@ -57,6 +59,7 @@ void OrthographicProjection::set_bounds(
 
 Projection::Mat4 OrthographicProjection::projection_matrix() const
 {
+    // Map the configured box to OpenGL NDC with near=-1 and far=1.
     Mat4 matrix(1.0F);
     matrix[0][0] = 2.0F / (right_ - left_);
     matrix[1][1] = 2.0F / (top_ - bottom_);

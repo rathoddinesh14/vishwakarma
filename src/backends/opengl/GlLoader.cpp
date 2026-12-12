@@ -4,6 +4,7 @@
 #include <string>
 #include <vector>
 
+/// Loads and validates the minimal GL 4.5 function table used by the backend.
 namespace {
 template <typename T>
 void loadProc(T& function, GLProcAddress resolver, const char* name,

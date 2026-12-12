@@ -11,6 +11,7 @@
 #include <thread>
 #include <utility>
 
+/// GLFW-backed window lifecycle and callback implementation.
 namespace vishwakarma::platform::detail {
 namespace {
 

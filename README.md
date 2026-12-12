@@ -2,7 +2,9 @@
 
 Vishwakarma is an independent C++20 graphics foundation. It provides GLFW
 window management, an OpenGL 4.5 core device, a minimal OpenGL function loader,
-and a triangle sample. Its public headers do not expose GLFW or OpenGL types.
+camera poses and controllers, perspective and orthographic projections, and
+interactive rendering samples. Its public headers do not expose GLFW or OpenGL
+types.
 
 See [architecture](docs/architecture.md), [lifecycle](docs/lifecycle.md),
 [build instructions](docs/build.md), and the [roadmap](docs/roadmap.md).
@@ -38,6 +40,29 @@ one-frame render followed by normal RAII shutdown:
 ./build/samples/vishwakarma_triangle --frames 1
 ```
 
+The camera and projection modules can be consumed independently of a window or
+graphics backend:
+
+- `camera/core`: `CameraPose`, immutable `CameraSnapshot`, and the public
+  `Camera` facade.
+- `camera/projection`: graphics-API-independent perspective and orthographic
+  projections using OpenGL-style `[-1, 1]` depth.
+- `camera/controller`: orbit, first-person, and unrestricted fly controllers.
+- `camera-rendering`: `projection * view` is uploaded as a view-projection
+  matrix through the graphics device.
+
+Build the graphical demos with samples enabled:
+
+```sh
+./build/samples/vishwakarma_camera_triangle
+./build/samples/vishwakarma_interactive_camera
+```
+
+The interactive lab demonstrates all camera controllers, mouse and keyboard
+input, depth configuration, colored cubes, a ground grid, and world axes. See
+[camera rendering](docs/camera-rendering.md) and
+[interactive camera controls](docs/interactive-camera.md).
+
 ## Extraction inventory
 
 - `platform/Window`: GLFW window creation, OpenGL context setup, event polling,
@@ -45,9 +70,16 @@ one-frame render followed by normal RAII shutdown:
 - `graphics`: the minimal device contract, OpenGL device factory, and
   interleaved primitive vertex layout constant.
 - `backends/opengl`: GL function loading and OpenGL device implementation,
-  including frame clearing, viewport updates, and point/line/triangle draws.
+  including view-projection upload, configurable depth state, frame clearing,
+  viewport updates, and point/line/triangle draws.
+- `camera`: camera pose/facade, immutable snapshots, projections, and
+  device-independent orbit, first-person, and fly controllers.
 - `samples/00_triangle`: standalone colored triangle rendering sample and its
   reusable primitive geometry/helper code.
+- `samples/01_camera_triangle`: world-space triangle sample using a camera and
+  perspective projection.
+- `samples/02_interactive_camera`: interactive orbit, first-person, and fly
+  camera modes.
 - `tests`: graphics API, factory, vertex layout, and sample geometry tests.
 - `cmake`: dependency resolution and compiler warning configuration.
 

@@ -6,6 +6,7 @@
 #include <stdexcept>
 #include <string>
 
+/// FlyController implements unrestricted quaternion-based free flight.
 namespace vishwakarma::camera
 {
 
@@ -68,6 +69,7 @@ void FlyController::rotate_local(
     const Quat roll_rotation = aryabhatta::math::angle_axis(
         roll_delta_radians, Vec3{0.0F, 0.0F, -1.0F});
 
+    // Multiply local yaw, pitch, and roll on the right to preserve the camera frame.
     orientation_ = normalized(
         orientation_ * yaw_rotation * pitch_rotation * roll_rotation);
 }
@@ -100,6 +102,7 @@ void FlyController::move_local(const Vec3& local_displacement)
 void FlyController::move_world(const Vec3& world_displacement)
 {
     require_finite(world_displacement, "world displacement");
+    // Commit only after confirming the resulting position remains finite.
     const Vec3 next_position = position_ + world_displacement;
     require_finite(next_position, "resulting position");
     position_ = next_position;
