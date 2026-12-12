@@ -1,5 +1,6 @@
 #pragma once
 
+#include <vishwakarma/graphics/ShaderProgramReflection.hpp>
 #include <vishwakarma/graphics/ShaderSource.hpp>
 
 #include <array>
@@ -39,6 +40,17 @@ public:
      * The replacement is not implicitly bound after a successful reload.
      */
     virtual void reload(const std::vector<ShaderSource>& sources) = 0;
+
+    /**
+     * Returns diagnostics for the currently linked program.
+     *
+     * The reference remains valid until a successful reload or destruction.
+     * Backends without reflection support may return an empty snapshot.
+     */
+    [[nodiscard]] virtual const ShaderProgramDiagnostics& diagnostics() const {
+        static const ShaderProgramDiagnostics empty{};
+        return empty;
+    }
 
     virtual void setUniform(const std::string& name, int value) const = 0;
     virtual void setUniform(const std::string& name, float value) const = 0;

@@ -30,6 +30,9 @@ public:
     OpenGLShaderPipeline& operator=(OpenGLShaderPipeline&&) = delete;
 
     [[nodiscard]] GLuint handle() const noexcept { return m_program->handle(); }
+    [[nodiscard]] const ShaderProgramDiagnostics& diagnostics() const noexcept {
+        return m_program->diagnostics();
+    }
     void bind() const { m_program->bind(); }
     void unbind() const { m_program->unbind(); }
     void setUniform(const std::string& name, GLint value) const {

@@ -48,6 +48,9 @@ GLFunctions loadGl(GLProcAddress resolver) {
     VK_LOAD(linkProgram, "glLinkProgram");
     VK_LOAD(getProgramiv, "glGetProgramiv");
     VK_LOAD(getProgramInfoLog, "glGetProgramInfoLog");
+    VK_LOAD(getActiveUniform, "glGetActiveUniform");
+    VK_LOAD(getActiveAttrib, "glGetActiveAttrib");
+    VK_LOAD(getAttribLocation, "glGetAttribLocation");
     VK_LOAD(deleteProgram, "glDeleteProgram");
     VK_LOAD(useProgram, "glUseProgram");
     VK_LOAD(getUniformLocation, "glGetUniformLocation");

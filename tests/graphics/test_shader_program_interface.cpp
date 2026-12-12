@@ -44,6 +44,9 @@ TEST_CASE("IShaderProgram is backend-independent and exposes typed uniform sette
     static_assert(!std::is_move_constructible_v<IShaderProgram>);
 
     MockShaderProgram program;
+    REQUIRE(program.diagnostics().linkLog.empty());
+    REQUIRE(program.diagnostics().uniforms.empty());
+    REQUIRE(program.diagnostics().attributes.empty());
     program.bind();
     REQUIRE(program.bound);
 

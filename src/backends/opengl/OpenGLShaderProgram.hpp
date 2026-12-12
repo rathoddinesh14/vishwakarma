@@ -1,6 +1,7 @@
 #pragma once
 
 #include "GlLoader.hpp"
+#include <vishwakarma/graphics/ShaderProgramReflection.hpp>
 
 #include <array>
 #include <string>
@@ -25,6 +26,9 @@ public:
     OpenGLShaderProgram& operator=(OpenGLShaderProgram&&) = delete;
 
     [[nodiscard]] GLuint handle() const noexcept { return m_handle; }
+    [[nodiscard]] const ShaderProgramDiagnostics& diagnostics() const noexcept {
+        return m_diagnostics;
+    }
 
     void bind() const;
     void unbind() const;
@@ -44,10 +48,12 @@ public:
 
 private:
     void requireUniformFunction(bool available, const char* functionName) const;
+    void collectDiagnostics();
 
     const GLFunctions* m_gl = nullptr;
     GLuint m_handle = 0;
     mutable std::unordered_map<std::string, GLint> m_uniformLocations;
+    ShaderProgramDiagnostics m_diagnostics;
 };
 
 } // namespace vishwakarma::graphics::detail

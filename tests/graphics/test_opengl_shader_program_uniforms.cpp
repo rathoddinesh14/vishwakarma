@@ -29,6 +29,15 @@ void getProgramiv(GLuint, GLenum pname, GLint* value) {
 void getProgramInfoLog(GLuint, GLsizei, GLsizei* written, GLchar*) {
     if (written) *written = 0;
 }
+void getActiveUniform(GLuint, GLuint, GLsizei, GLsizei* written, GLint*, GLenum*,
+                      GLchar*) {
+    if (written) *written = 0;
+}
+void getActiveAttrib(GLuint, GLuint, GLsizei, GLsizei* written, GLint*, GLenum*,
+                     GLchar*) {
+    if (written) *written = 0;
+}
+GLint getAttribLocation(GLuint, const GLchar*) { return -1; }
 void deleteProgram(GLuint) {}
 void useProgram(GLuint) {}
 GLint getUniformLocation(GLuint, const GLchar* name) {
@@ -61,6 +70,9 @@ GLFunctions makeFunctions() {
     gl.linkProgram = linkProgram;
     gl.getProgramiv = getProgramiv;
     gl.getProgramInfoLog = getProgramInfoLog;
+    gl.getActiveUniform = getActiveUniform;
+    gl.getActiveAttrib = getActiveAttrib;
+    gl.getAttribLocation = getAttribLocation;
     gl.deleteProgram = deleteProgram;
     gl.useProgram = useProgram;
     gl.getUniformLocation = getUniformLocation;

@@ -53,6 +53,11 @@ void OpenGLShaderProgramResource::reload(
     // while the owning OpenGL context is still current.
 }
 
+const ShaderProgramDiagnostics& OpenGLShaderProgramResource::diagnostics() const {
+    m_context->makeCurrent();
+    return m_pipeline->diagnostics();
+}
+
 void OpenGLShaderProgramResource::setUniform(const std::string& name, int value) const {
     m_context->makeCurrent();
     m_pipeline->setUniform(name, static_cast<GLint>(value));

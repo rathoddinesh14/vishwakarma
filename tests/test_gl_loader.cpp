@@ -24,6 +24,9 @@ TEST_CASE("OpenGL loader reports every missing required entry point", "[opengl][
     REQUIRE(message.find("glClearColor") != std::string::npos);
     REQUIRE(message.find("glCreateProgram") != std::string::npos);
     REQUIRE(message.find("glUseProgram") != std::string::npos);
+    REQUIRE(message.find("glGetActiveUniform") != std::string::npos);
+    REQUIRE(message.find("glGetActiveAttrib") != std::string::npos);
+    REQUIRE(message.find("glGetAttribLocation") != std::string::npos);
 }
 
 TEST_CASE("OpenGL loader rejects a null resolver", "[opengl][loader]") {
