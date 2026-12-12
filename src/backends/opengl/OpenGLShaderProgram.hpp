@@ -2,14 +2,18 @@
 
 #include "GlLoader.hpp"
 
+#include <array>
+#include <string>
+#include <unordered_map>
 #include <vector>
 
 namespace vishwakarma::graphics::detail {
 
-/// Owns a linked OpenGL program.
+/// Owns a linked OpenGL program and provides typed uniform updates.
 ///
 /// A valid OpenGL context must be current during construction, bind/unbind,
-/// and destruction. The GL function table must outlive this object.
+/// uniform updates, and destruction. The GL function table must outlive this
+/// object. Uniform setters are intended to be called after bind().
 class OpenGLShaderProgram final {
 public:
     OpenGLShaderProgram(const GLFunctions& gl, const std::vector<GLuint>& shaderHandles);
@@ -22,15 +26,28 @@ public:
 
     [[nodiscard]] GLuint handle() const noexcept { return m_handle; }
 
-    /// Makes this program current.
     void bind() const;
-
-    /// Restores the fixed-function/no-program state (program 0).
     void unbind() const;
 
+    /// Returns a cached uniform location; -1 means the uniform is inactive or absent.
+    [[nodiscard]] GLint uniformLocation(const std::string& name) const;
+
+    /// Updates a uniform by name. Missing/inactive uniforms are harmless no-ops.
+    void setUniform(const std::string& name, GLint value) const;
+    void setUniform(const std::string& name, GLfloat value) const;
+    void setUniform(const std::string& name, const std::array<GLfloat, 2>& value) const;
+    void setUniform(const std::string& name, const std::array<GLfloat, 3>& value) const;
+    void setUniform(const std::string& name, const std::array<GLfloat, 4>& value) const;
+    void setUniformMatrix4(const std::string& name,
+                           const std::array<GLfloat, 16>& columnMajor,
+                           bool transpose = false) const;
+
 private:
+    void requireUniformFunction(bool available, const char* functionName) const;
+
     const GLFunctions* m_gl = nullptr;
     GLuint m_handle = 0;
+    mutable std::unordered_map<std::string, GLint> m_uniformLocations;
 };
 
 } // namespace vishwakarma::graphics::detail

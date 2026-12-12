@@ -51,6 +51,11 @@ GLFunctions loadGl(GLProcAddress resolver) {
     VK_LOAD(deleteProgram, "glDeleteProgram");
     VK_LOAD(useProgram, "glUseProgram");
     VK_LOAD(getUniformLocation, "glGetUniformLocation");
+    VK_LOAD(uniform1i, "glUniform1i");
+    VK_LOAD(uniform1f, "glUniform1f");
+    VK_LOAD(uniform2fv, "glUniform2fv");
+    VK_LOAD(uniform3fv, "glUniform3fv");
+    VK_LOAD(uniform4fv, "glUniform4fv");
     VK_LOAD(uniformMatrix4fv, "glUniformMatrix4fv");
 #undef VK_LOAD
     if (!missing.empty()) {

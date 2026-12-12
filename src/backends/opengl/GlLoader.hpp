@@ -73,6 +73,11 @@ using PFNGLGETPROGRAMINFOLOGPROC = void (*)(GLuint, GLsizei, GLsizei*, GLchar*);
 using PFNGLDELETEPROGRAMPROC = void (*)(GLuint);
 using PFNGLUSEPROGRAMPROC = void (*)(GLuint);
 using PFNGLGETUNIFORMLOCATIONPROC = GLint (*)(GLuint, const GLchar*);
+using PFNGLUNIFORM1IPROC = void (*)(GLint, GLint);
+using PFNGLUNIFORM1FPROC = void (*)(GLint, GLfloat);
+using PFNGLUNIFORM2FVPROC = void (*)(GLint, GLsizei, const GLfloat*);
+using PFNGLUNIFORM3FVPROC = void (*)(GLint, GLsizei, const GLfloat*);
+using PFNGLUNIFORM4FVPROC = void (*)(GLint, GLsizei, const GLfloat*);
 using PFNGLUNIFORMMATRIX4FVPROC = void (*)(GLint, GLsizei, GLboolean, const GLfloat*);
 
 struct GLFunctions {
@@ -108,6 +113,11 @@ struct GLFunctions {
     PFNGLDELETEPROGRAMPROC deleteProgram = nullptr;
     PFNGLUSEPROGRAMPROC useProgram = nullptr;
     PFNGLGETUNIFORMLOCATIONPROC getUniformLocation = nullptr;
+    PFNGLUNIFORM1IPROC uniform1i = nullptr;
+    PFNGLUNIFORM1FPROC uniform1f = nullptr;
+    PFNGLUNIFORM2FVPROC uniform2fv = nullptr;
+    PFNGLUNIFORM3FVPROC uniform3fv = nullptr;
+    PFNGLUNIFORM4FVPROC uniform4fv = nullptr;
     PFNGLUNIFORMMATRIX4FVPROC uniformMatrix4fv = nullptr;
 };
 
