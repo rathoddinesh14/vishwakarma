@@ -63,6 +63,23 @@ input, depth configuration, colored cubes, a ground grid, and world axes. See
 [camera rendering](docs/camera-rendering.md) and
 [interactive camera controls](docs/interactive-camera.md).
 
+## Shader module
+
+The shader module provides shader source loading and validation, OpenGL
+compilation/linking, typed uniforms, program reflection, named program caching,
+application-polled file watching/reload, uniform buffers, RGBA8 2D textures,
+and vertex-layout metadata validation.
+
+Build and run the end-to-end workflow sample:
+
+```sh
+cmake --build build --target vishwakarma_shader_workflow --parallel
+./build/samples/vishwakarma_shader_workflow
+```
+
+See [Shader Module](docs/shader-module.md) for the public API map, resource
+lifetime rules, UBO/texture usage, diagnostics, and current limitations.
+
 ## Extraction inventory
 
 - `platform/Window`: GLFW window creation, OpenGL context setup, event polling,
