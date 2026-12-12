@@ -31,6 +31,7 @@ add_library(vishwakarma_graphics STATIC
     src/graphics/ShaderFileWatcher.cpp
     src/graphics/ShaderProgramLibrary.cpp
     src/graphics/VertexLayout.cpp
+    src/graphics/ShaderValidation.cpp
     src/backends/opengl/OpenGLDevice.cpp
     src/backends/opengl/OpenGLShader.cpp
     src/backends/opengl/OpenGLShaderProgram.cpp
