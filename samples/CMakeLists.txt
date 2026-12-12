@@ -6,3 +6,11 @@ vishwakarma_set_warnings(vishwakarma_triangle)
 add_executable(vishwakarma_camera_triangle 01_camera_triangle/main.cpp)
 target_link_libraries(vishwakarma_camera_triangle PRIVATE Vishwakarma::Graphics)
 vishwakarma_set_warnings(vishwakarma_camera_triangle)
+
+add_executable(vishwakarma_interactive_camera 02_interactive_camera/main.cpp)
+target_compile_definitions(vishwakarma_interactive_camera PRIVATE GLFW_INCLUDE_NONE=1)
+target_link_libraries(vishwakarma_interactive_camera PRIVATE
+    Vishwakarma::Graphics
+    ${VISHWAKARMA_GLFW_TARGET}
+)
+vishwakarma_set_warnings(vishwakarma_interactive_camera)

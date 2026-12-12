@@ -2,15 +2,12 @@
 
 #include <vishwakarma/graphics/IDevice.hpp>
 #include <vishwakarma/platform/Window.hpp>
-
 #include "GlLoader.hpp"
 
 #include <memory>
 #include <thread>
 
-namespace vishwakarma::platform::detail {
-struct WindowState;
-}
+namespace vishwakarma::platform::detail { struct WindowState; }
 
 namespace vishwakarma::graphics {
 
@@ -20,17 +17,14 @@ public:
     ~OpenGLDevice() noexcept override;
 
     [[nodiscard]] Backend backend() const noexcept override { return Backend::OpenGL; }
-
     void resize(int width, int height) override;
     void beginFrame(const Color& clearColor) override;
     void setViewProjectionMatrix(const aryabhatta::math::Mat4& matrix) override;
-
+    void setDepthState(const DepthState& state) override;
     void drawPoints(const float* vertices, std::size_t vertexCount) override;
     void drawLines(const float* vertices, std::size_t vertexCount) override;
     void drawTriangles(const float* vertices, std::size_t vertexCount) override;
-
     void endFrame() override;
-
     [[nodiscard]] std::string_view name() const noexcept override { return "OpenGL"; }
 
 private:
@@ -38,6 +32,7 @@ private:
     void drawVertices(unsigned mode, const float* vertices, std::size_t vertexCount);
     void createPipeline();
     void destroyPipeline() noexcept;
+    void applyDepthState();
 
     std::shared_ptr<platform::detail::WindowState> m_windowState;
     std::thread::id m_ownerThread;
@@ -45,12 +40,12 @@ private:
     int m_width = 0;
     int m_height = 0;
     bool m_glLoaded = false;
-
     unsigned m_program = 0;
     unsigned m_vao = 0;
     unsigned m_vbo = 0;
     GLint m_viewProjectionLocation = -1;
     aryabhatta::math::Mat4 m_viewProjectionMatrix{1.0F};
+    DepthState m_depthState{};
 };
 
 } // namespace vishwakarma::graphics

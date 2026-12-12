@@ -20,12 +20,9 @@ struct WindowDesc {
     std::string title = "Vishwakarma";
     bool resizable = true;
     bool debugContext = false;
+    int depthBits = 24;
 };
 
-/// Owns a GLFW window and its OpenGL context.
-///
-/// All windows and devices must be created, used, and destroyed on the thread
-/// that creates the first GLFW window (normally the application main thread).
 class Window {
 public:
     explicit Window(const WindowDesc& desc);
@@ -37,7 +34,6 @@ public:
     [[nodiscard]] bool shouldClose() const;
     void pollEvents();
     void swapBuffers();
-
     [[nodiscard]] int width() const;
     [[nodiscard]] int height() const;
 
@@ -47,7 +43,6 @@ public:
 
 private:
     friend struct ::vishwakarma::graphics::detail::WindowAccess;
-
     std::shared_ptr<detail::WindowState> m_state;
 };
 

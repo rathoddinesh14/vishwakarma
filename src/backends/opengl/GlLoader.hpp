@@ -1,7 +1,5 @@
 #pragma once
 
-// Minimal GL 4.5 core loader for Vishwakarma.
-
 #include <cstddef>
 #include <cstdint>
 
@@ -17,6 +15,15 @@ using GLsizeiptr = std::ptrdiff_t;
 
 constexpr GLenum GL_COLOR_BUFFER_BIT = 0x00004000;
 constexpr GLenum GL_DEPTH_BUFFER_BIT = 0x00000100;
+constexpr GLenum GL_DEPTH_TEST = 0x0B71;
+constexpr GLenum GL_NEVER = 0x0200;
+constexpr GLenum GL_LESS = 0x0201;
+constexpr GLenum GL_EQUAL = 0x0202;
+constexpr GLenum GL_LEQUAL = 0x0203;
+constexpr GLenum GL_GREATER = 0x0204;
+constexpr GLenum GL_NOTEQUAL = 0x0205;
+constexpr GLenum GL_GEQUAL = 0x0206;
+constexpr GLenum GL_ALWAYS = 0x0207;
 constexpr GLenum GL_POINTS = 0x0000;
 constexpr GLenum GL_LINES = 0x0001;
 constexpr GLenum GL_TRIANGLES = 0x0004;
@@ -24,6 +31,7 @@ constexpr GLenum GL_ARRAY_BUFFER = 0x8892;
 constexpr GLenum GL_DYNAMIC_DRAW = 0x88E8;
 constexpr GLenum GL_FLOAT = 0x1406;
 constexpr GLenum GL_FALSE = 0;
+constexpr GLenum GL_TRUE = 1;
 constexpr GLenum GL_COMPILE_STATUS = 0x8B81;
 constexpr GLenum GL_LINK_STATUS = 0x8B82;
 constexpr GLenum GL_INFO_LOG_LENGTH = 0x8B84;
@@ -35,6 +43,10 @@ using PFNGLCLEARPROC = void (*)(GLbitfield);
 using PFNGLVIEWPORTPROC = void (*)(GLint, GLint, GLsizei, GLsizei);
 using PFNGLDRAWARRAYSPROC = void (*)(GLenum, GLint, GLsizei);
 using PFNGLPOINTSIZEPROC = void (*)(GLfloat);
+using PFNGLENABLEPROC = void (*)(GLenum);
+using PFNGLDISABLEPROC = void (*)(GLenum);
+using PFNGLDEPTHFUNCPROC = void (*)(GLenum);
+using PFNGLDEPTHMASKPROC = void (*)(GLboolean);
 using PFNGLGENBUFFERSPROC = void (*)(GLsizei, GLuint*);
 using PFNGLBINDBUFFERPROC = void (*)(GLenum, GLuint);
 using PFNGLBUFFERDATAPROC = void (*)(GLenum, GLsizeiptr, const void*, GLenum);
@@ -43,8 +55,7 @@ using PFNGLGENVERTEXARRAYSPROC = void (*)(GLsizei, GLuint*);
 using PFNGLBINDVERTEXARRAYPROC = void (*)(GLuint);
 using PFNGLDELETEVERTEXARRAYSPROC = void (*)(GLsizei, const GLuint*);
 using PFNGLENABLEVERTEXATTRIBARRAYPROC = void (*)(GLuint);
-using PFNGLVERTEXATTRIBPOINTERPROC = void (*)(GLuint, GLint, GLenum, GLboolean, GLsizei,
-                                              const void*);
+using PFNGLVERTEXATTRIBPOINTERPROC = void (*)(GLuint, GLint, GLenum, GLboolean, GLsizei, const void*);
 using PFNGLCREATESHADERPROC = GLuint (*)(GLenum);
 using PFNGLSHADERSOURCEPROC = void (*)(GLuint, GLsizei, const GLchar* const*, const GLint*);
 using PFNGLCOMPILESHADERPROC = void (*)(GLuint);
@@ -67,6 +78,10 @@ struct GLFunctions {
     PFNGLVIEWPORTPROC viewport = nullptr;
     PFNGLDRAWARRAYSPROC drawArrays = nullptr;
     PFNGLPOINTSIZEPROC pointSize = nullptr;
+    PFNGLENABLEPROC enable = nullptr;
+    PFNGLDISABLEPROC disable = nullptr;
+    PFNGLDEPTHFUNCPROC depthFunc = nullptr;
+    PFNGLDEPTHMASKPROC depthMask = nullptr;
     PFNGLGENBUFFERSPROC genBuffers = nullptr;
     PFNGLBINDBUFFERPROC bindBuffer = nullptr;
     PFNGLBUFFERDATAPROC bufferData = nullptr;
@@ -94,5 +109,4 @@ struct GLFunctions {
 };
 
 using GLProcAddress = void (*(*)(const char* name))();
-
 [[nodiscard]] GLFunctions loadGl(GLProcAddress load);
