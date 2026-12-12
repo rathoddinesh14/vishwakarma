@@ -34,6 +34,14 @@ GLFunctions loadGl(GLProcAddress resolver) {
     VK_LOAD(bufferSubData, "glBufferSubData");
     VK_LOAD(deleteBuffers, "glDeleteBuffers");
     VK_LOAD(bindBufferBase, "glBindBufferBase");
+    VK_LOAD(genTextures, "glGenTextures");
+    VK_LOAD(deleteTextures, "glDeleteTextures");
+    VK_LOAD(bindTexture, "glBindTexture");
+    VK_LOAD(activeTexture, "glActiveTexture");
+    VK_LOAD(texParameteri, "glTexParameteri");
+    VK_LOAD(pixelStorei, "glPixelStorei");
+    VK_LOAD(texImage2D, "glTexImage2D");
+    VK_LOAD(texSubImage2D, "glTexSubImage2D");
     VK_LOAD(genVertexArrays, "glGenVertexArrays");
     VK_LOAD(bindVertexArray, "glBindVertexArray");
     VK_LOAD(deleteVertexArrays, "glDeleteVertexArrays");

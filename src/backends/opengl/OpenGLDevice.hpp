@@ -29,6 +29,12 @@ public:
         std::size_t byteSize,
         UniformBufferUsage usage = UniformBufferUsage::DynamicDraw,
         const void* initialData = nullptr) override;
+    [[nodiscard]] std::unique_ptr<ITexture2D> createTexture2D(
+        int width, int height, const std::uint8_t* rgbaPixels,
+        TextureFilter minFilter = TextureFilter::Linear,
+        TextureFilter magFilter = TextureFilter::Linear,
+        TextureWrap wrapS = TextureWrap::Repeat,
+        TextureWrap wrapT = TextureWrap::Repeat) override;
     void drawPoints(const float* vertices, std::size_t vertexCount) override;
     void drawPoints(
         const float* vertices,

@@ -36,6 +36,8 @@ add_library(vishwakarma_graphics STATIC
     src/backends/opengl/OpenGLShaderProgramResource.cpp
     src/backends/opengl/OpenGLUniformBuffer.cpp
     src/backends/opengl/OpenGLUniformBufferResource.cpp
+    src/backends/opengl/OpenGLTexture2D.cpp
+    src/backends/opengl/OpenGLTexture2DResource.cpp
     src/backends/opengl/GlLoader.cpp
 
     ${VISHWAKARMA_CAMERA_SOURCES}

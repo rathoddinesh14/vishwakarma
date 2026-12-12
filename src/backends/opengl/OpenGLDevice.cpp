@@ -2,6 +2,7 @@
 
 #include "GlLoader.hpp"
 #include "OpenGLShaderProgramResource.hpp"
+#include "OpenGLTexture2DResource.hpp"
 #include "OpenGLUniformBufferResource.hpp"
 #include "../../platform/WindowState.hpp"
 
@@ -281,6 +282,16 @@ std::unique_ptr<IUniformBuffer> OpenGLDevice::createUniformBuffer(
     makeContextCurrent();
     return std::make_unique<detail::OpenGLUniformBufferResource>(
         m_contextState, byteSize, usage, initialData);
+}
+
+std::unique_ptr<ITexture2D> OpenGLDevice::createTexture2D(
+    int width, int height, const std::uint8_t* rgbaPixels,
+    TextureFilter minFilter, TextureFilter magFilter,
+    TextureWrap wrapS, TextureWrap wrapT) {
+    makeContextCurrent();
+    return std::make_unique<detail::OpenGLTexture2DResource>(
+        m_contextState, width, height, rgbaPixels,
+        minFilter, magFilter, wrapS, wrapT);
 }
 
 void OpenGLDevice::applyDepthState() {

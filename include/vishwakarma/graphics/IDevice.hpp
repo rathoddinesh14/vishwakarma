@@ -1,12 +1,14 @@
 #pragma once
 
 #include <vishwakarma/graphics/Types.hpp>
+#include <vishwakarma/graphics/ITexture2D.hpp>
 #include <vishwakarma/graphics/IUniformBuffer.hpp>
 #include <vishwakarma/graphics/IShaderProgram.hpp>
 #include <vishwakarma/graphics/ShaderSource.hpp>
 #include <aryabhatta/math/math.hpp>
 
 #include <cstddef>
+#include <cstdint>
 #include <memory>
 #include <string_view>
 #include <vector>
@@ -46,6 +48,14 @@ public:
         std::size_t byteSize,
         UniformBufferUsage usage = UniformBufferUsage::DynamicDraw,
         const void* initialData = nullptr) = 0;
+
+    /// Creates an owning RGBA8 2D texture from tightly packed pixel data.
+    [[nodiscard]] virtual std::unique_ptr<ITexture2D> createTexture2D(
+        int width, int height, const std::uint8_t* rgbaPixels,
+        TextureFilter minFilter = TextureFilter::Linear,
+        TextureFilter magFilter = TextureFilter::Linear,
+        TextureWrap wrapS = TextureWrap::Repeat,
+        TextureWrap wrapT = TextureWrap::Repeat) = 0;
 
     /// Interleaved vertex layout: x y z r g b a.
     virtual void drawPoints(const float* vertices, std::size_t vertexCount) = 0;
