@@ -4,6 +4,7 @@
 #include "../../platform/WindowState.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <limits>
 #include <stdexcept>
 #include <string>
@@ -20,10 +21,11 @@ const char* kVertexShader = R"GLSL(
 #version 450 core
 layout(location = 0) in vec3 aPos;
 layout(location = 1) in vec4 aColor;
+uniform mat4 uViewProjection;
 out vec4 vColor;
 void main() {
     vColor = aColor;
-    gl_Position = vec4(aPos, 1.0);
+    gl_Position = uViewProjection * vec4(aPos, 1.0);
 }
 )GLSL";
 
@@ -147,6 +149,10 @@ void OpenGLDevice::createPipeline() {
             throw std::runtime_error("OpenGL shader program linking failed: " +
                                      programLog(m_gl, m_program));
         }
+        m_viewProjectionLocation = m_gl.getUniformLocation(m_program, "uViewProjection");
+        if (m_viewProjectionLocation < 0) {
+            throw std::runtime_error("OpenGL shader is missing uViewProjection uniform");
+        }
     } catch (...) {
         m_gl.deleteShader(vertexShader);
         if (fragmentShader != 0) {
@@ -206,6 +212,17 @@ void OpenGLDevice::beginFrame(const Color& clearColor) {
     m_gl.clear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 }
 
+void OpenGLDevice::setViewProjectionMatrix(const aryabhatta::math::Mat4& matrix) {
+    for (int column = 0; column < 4; ++column) {
+        for (int row = 0; row < 4; ++row) {
+            if (!std::isfinite(matrix[column][row])) {
+                throw std::invalid_argument("View-projection matrix must be finite");
+            }
+        }
+    }
+    m_viewProjectionMatrix = matrix;
+}
+
 void OpenGLDevice::drawPoints(const float* vertices, std::size_t vertexCount) {
     if (vertexCount == 0) {
         return;
@@ -246,6 +263,8 @@ void OpenGLDevice::drawVertices(unsigned mode, const float* vertices, std::size_
     makeContextCurrent();
     const auto byteSize = static_cast<GLsizeiptr>(vertexCount * 7 * sizeof(float));
     m_gl.useProgram(m_program);
+    m_gl.uniformMatrix4fv(
+        m_viewProjectionLocation, 1, GL_FALSE, &m_viewProjectionMatrix[0][0]);
     m_gl.bindVertexArray(m_vao);
     m_gl.bindBuffer(GL_ARRAY_BUFFER, m_vbo);
     m_gl.bufferData(GL_ARRAY_BUFFER, byteSize, vertices, GL_DYNAMIC_DRAW);

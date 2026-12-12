@@ -1,7 +1,6 @@
 #pragma once
 
 // Minimal GL 4.5 core loader for Vishwakarma.
-// Loads only the entry points OpenGLDevice needs via glfwGetProcAddress.
 
 #include <cstddef>
 #include <cstdint>
@@ -20,7 +19,6 @@ constexpr GLenum GL_COLOR_BUFFER_BIT = 0x00004000;
 constexpr GLenum GL_DEPTH_BUFFER_BIT = 0x00000100;
 constexpr GLenum GL_POINTS = 0x0000;
 constexpr GLenum GL_LINES = 0x0001;
-constexpr GLenum GL_LINE_STRIP = 0x0003;
 constexpr GLenum GL_TRIANGLES = 0x0004;
 constexpr GLenum GL_ARRAY_BUFFER = 0x8892;
 constexpr GLenum GL_DYNAMIC_DRAW = 0x88E8;
@@ -60,6 +58,8 @@ using PFNGLGETPROGRAMIVPROC = void (*)(GLuint, GLenum, GLint*);
 using PFNGLGETPROGRAMINFOLOGPROC = void (*)(GLuint, GLsizei, GLsizei*, GLchar*);
 using PFNGLDELETEPROGRAMPROC = void (*)(GLuint);
 using PFNGLUSEPROGRAMPROC = void (*)(GLuint);
+using PFNGLGETUNIFORMLOCATIONPROC = GLint (*)(GLuint, const GLchar*);
+using PFNGLUNIFORMMATRIX4FVPROC = void (*)(GLint, GLsizei, GLboolean, const GLfloat*);
 
 struct GLFunctions {
     PFNGLCLEARCOLORPROC clearColor = nullptr;
@@ -89,9 +89,10 @@ struct GLFunctions {
     PFNGLGETPROGRAMINFOLOGPROC getProgramInfoLog = nullptr;
     PFNGLDELETEPROGRAMPROC deleteProgram = nullptr;
     PFNGLUSEPROGRAMPROC useProgram = nullptr;
+    PFNGLGETUNIFORMLOCATIONPROC getUniformLocation = nullptr;
+    PFNGLUNIFORMMATRIX4FVPROC uniformMatrix4fv = nullptr;
 };
 
 using GLProcAddress = void (*(*)(const char* name))();
 
-/// Load required entry points or throw with the names of missing functions.
 [[nodiscard]] GLFunctions loadGl(GLProcAddress load);

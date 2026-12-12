@@ -51,6 +51,8 @@ GLFunctions loadGl(GLProcAddress resolver) {
     loadProc(functions.getProgramInfoLog, resolver, "glGetProgramInfoLog", missing);
     loadProc(functions.deleteProgram, resolver, "glDeleteProgram", missing);
     loadProc(functions.useProgram, resolver, "glUseProgram", missing);
+    loadProc(functions.getUniformLocation, resolver, "glGetUniformLocation", missing);
+    loadProc(functions.uniformMatrix4fv, resolver, "glUniformMatrix4fv", missing);
 
     if (!missing.empty()) {
         std::string message = "Missing required OpenGL entry points:";

@@ -23,6 +23,7 @@ public:
 
     void resize(int width, int height) override;
     void beginFrame(const Color& clearColor) override;
+    void setViewProjectionMatrix(const aryabhatta::math::Mat4& matrix) override;
 
     void drawPoints(const float* vertices, std::size_t vertexCount) override;
     void drawLines(const float* vertices, std::size_t vertexCount) override;
@@ -48,6 +49,8 @@ private:
     unsigned m_program = 0;
     unsigned m_vao = 0;
     unsigned m_vbo = 0;
+    GLint m_viewProjectionLocation = -1;
+    aryabhatta::math::Mat4 m_viewProjectionMatrix{1.0F};
 };
 
 } // namespace vishwakarma::graphics
