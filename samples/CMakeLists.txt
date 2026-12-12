@@ -14,3 +14,11 @@ target_link_libraries(vishwakarma_interactive_camera PRIVATE
     ${VISHWAKARMA_GLFW_TARGET}
 )
 vishwakarma_set_warnings(vishwakarma_interactive_camera)
+
+add_executable(vishwakarma_custom_shader 03_custom_shader/main.cpp)
+target_link_libraries(vishwakarma_custom_shader PRIVATE Vishwakarma::Graphics)
+vishwakarma_set_warnings(vishwakarma_custom_shader)
+
+add_executable(vishwakarma_shader_workflow 04_shader_workflow/main.cpp)
+target_link_libraries(vishwakarma_shader_workflow PRIVATE Vishwakarma::Graphics)
+vishwakarma_set_warnings(vishwakarma_shader_workflow)

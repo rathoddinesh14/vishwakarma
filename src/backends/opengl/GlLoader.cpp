@@ -31,7 +31,17 @@ GLFunctions loadGl(GLProcAddress resolver) {
     VK_LOAD(genBuffers, "glGenBuffers");
     VK_LOAD(bindBuffer, "glBindBuffer");
     VK_LOAD(bufferData, "glBufferData");
+    VK_LOAD(bufferSubData, "glBufferSubData");
     VK_LOAD(deleteBuffers, "glDeleteBuffers");
+    VK_LOAD(bindBufferBase, "glBindBufferBase");
+    VK_LOAD(genTextures, "glGenTextures");
+    VK_LOAD(deleteTextures, "glDeleteTextures");
+    VK_LOAD(bindTexture, "glBindTexture");
+    VK_LOAD(activeTexture, "glActiveTexture");
+    VK_LOAD(texParameteri, "glTexParameteri");
+    VK_LOAD(pixelStorei, "glPixelStorei");
+    VK_LOAD(texImage2D, "glTexImage2D");
+    VK_LOAD(texSubImage2D, "glTexSubImage2D");
     VK_LOAD(genVertexArrays, "glGenVertexArrays");
     VK_LOAD(bindVertexArray, "glBindVertexArray");
     VK_LOAD(deleteVertexArrays, "glDeleteVertexArrays");
@@ -48,9 +58,19 @@ GLFunctions loadGl(GLProcAddress resolver) {
     VK_LOAD(linkProgram, "glLinkProgram");
     VK_LOAD(getProgramiv, "glGetProgramiv");
     VK_LOAD(getProgramInfoLog, "glGetProgramInfoLog");
+    VK_LOAD(getActiveUniform, "glGetActiveUniform");
+    VK_LOAD(getActiveAttrib, "glGetActiveAttrib");
+    VK_LOAD(getAttribLocation, "glGetAttribLocation");
+    VK_LOAD(getUniformBlockIndex, "glGetUniformBlockIndex");
+    VK_LOAD(uniformBlockBinding, "glUniformBlockBinding");
     VK_LOAD(deleteProgram, "glDeleteProgram");
     VK_LOAD(useProgram, "glUseProgram");
     VK_LOAD(getUniformLocation, "glGetUniformLocation");
+    VK_LOAD(uniform1i, "glUniform1i");
+    VK_LOAD(uniform1f, "glUniform1f");
+    VK_LOAD(uniform2fv, "glUniform2fv");
+    VK_LOAD(uniform3fv, "glUniform3fv");
+    VK_LOAD(uniform4fv, "glUniform4fv");
     VK_LOAD(uniformMatrix4fv, "glUniformMatrix4fv");
 #undef VK_LOAD
     if (!missing.empty()) {

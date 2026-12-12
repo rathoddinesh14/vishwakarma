@@ -1,6 +1,9 @@
 #include "OpenGLDevice.hpp"
 
 #include "GlLoader.hpp"
+#include "OpenGLShaderProgramResource.hpp"
+#include "OpenGLTexture2DResource.hpp"
+#include "OpenGLUniformBufferResource.hpp"
 #include "../../platform/WindowState.hpp"
 
 #include <algorithm>
@@ -92,7 +95,10 @@ void main() {
 } // namespace
 
 OpenGLDevice::OpenGLDevice(std::shared_ptr<platform::detail::WindowState> windowState)
-    : m_windowState(std::move(windowState)), m_ownerThread(std::this_thread::get_id()) {
+    : m_contextState(std::make_shared<detail::OpenGLContextState>(windowState)),
+      m_windowState(std::move(windowState)),
+      m_ownerThread(std::this_thread::get_id()),
+      m_gl(m_contextState->gl) {
     if (!m_windowState || !m_windowState->window) {
         throw std::invalid_argument("OpenGLDevice requires a live Vishwakarma window");
     }
@@ -264,6 +270,30 @@ void OpenGLDevice::setDepthState(const DepthState& state) {
     m_depthState = state;
 }
 
+std::unique_ptr<IShaderProgram> OpenGLDevice::createShaderProgram(
+    const std::vector<ShaderSource>& sources) {
+    makeContextCurrent();
+    return std::make_unique<detail::OpenGLShaderProgramResource>(
+        m_contextState, sources);
+}
+
+std::unique_ptr<IUniformBuffer> OpenGLDevice::createUniformBuffer(
+    std::size_t byteSize, UniformBufferUsage usage, const void* initialData) {
+    makeContextCurrent();
+    return std::make_unique<detail::OpenGLUniformBufferResource>(
+        m_contextState, byteSize, usage, initialData);
+}
+
+std::unique_ptr<ITexture2D> OpenGLDevice::createTexture2D(
+    int width, int height, const std::uint8_t* rgbaPixels,
+    TextureFilter minFilter, TextureFilter magFilter,
+    TextureWrap wrapS, TextureWrap wrapT) {
+    makeContextCurrent();
+    return std::make_unique<detail::OpenGLTexture2DResource>(
+        m_contextState, width, height, rgbaPixels,
+        minFilter, magFilter, wrapS, wrapT);
+}
+
 void OpenGLDevice::applyDepthState() {
     if (m_depthState.testEnabled) m_gl.enable(GL_DEPTH_TEST);
     else m_gl.disable(GL_DEPTH_TEST);
@@ -282,11 +312,61 @@ void OpenGLDevice::drawPoints(const float* vertices, std::size_t vertexCount) {
     drawVertices(GL_POINTS, vertices, vertexCount);
 }
 
+void OpenGLDevice::drawPoints(
+    const float* vertices,
+    std::size_t vertexCount,
+    const IShaderProgram& program) {
+    if (vertexCount == 0) {
+        return;
+    }
+
+    const auto* glProgram =
+        dynamic_cast<const detail::OpenGLShaderProgramResource*>(&program);
+    if (glProgram == nullptr) {
+        throw std::invalid_argument(
+            "Shader program belongs to an incompatible backend");
+    }
+    if (!glProgram->usesContext(m_contextState)) {
+        throw std::invalid_argument(
+            "Shader program belongs to a different OpenGL context");
+    }
+
+    if (m_gl.pointSize) {
+        makeContextCurrent();
+        m_gl.pointSize(12.0f);
+    }
+    drawVerticesWithProgram(
+        GL_POINTS, vertices, vertexCount, glProgram->handle(), false);
+}
+
 void OpenGLDevice::drawLines(const float* vertices, std::size_t vertexCount) {
     if (vertexCount < 2 || vertexCount % 2 != 0) {
         return;
     }
     drawVertices(GL_LINES, vertices, vertexCount);
+}
+
+void OpenGLDevice::drawLines(
+    const float* vertices,
+    std::size_t vertexCount,
+    const IShaderProgram& program) {
+    if (vertexCount < 2 || vertexCount % 2 != 0) {
+        return;
+    }
+
+    const auto* glProgram =
+        dynamic_cast<const detail::OpenGLShaderProgramResource*>(&program);
+    if (glProgram == nullptr) {
+        throw std::invalid_argument(
+            "Shader program belongs to an incompatible backend");
+    }
+    if (!glProgram->usesContext(m_contextState)) {
+        throw std::invalid_argument(
+            "Shader program belongs to a different OpenGL context");
+    }
+
+    drawVerticesWithProgram(
+        GL_LINES, vertices, vertexCount, glProgram->handle(), false);
 }
 
 void OpenGLDevice::drawTriangles(const float* vertices, std::size_t vertexCount) {
@@ -296,7 +376,39 @@ void OpenGLDevice::drawTriangles(const float* vertices, std::size_t vertexCount)
     drawVertices(GL_TRIANGLES, vertices, vertexCount);
 }
 
+void OpenGLDevice::drawTriangles(
+    const float* vertices,
+    std::size_t vertexCount,
+    const IShaderProgram& program) {
+    if (vertexCount < 3 || vertexCount % 3 != 0) {
+        return;
+    }
+
+    const auto* glProgram =
+        dynamic_cast<const detail::OpenGLShaderProgramResource*>(&program);
+    if (glProgram == nullptr) {
+        throw std::invalid_argument(
+            "Shader program belongs to an incompatible backend");
+    }
+    if (!glProgram->usesContext(m_contextState)) {
+        throw std::invalid_argument(
+            "Shader program belongs to a different OpenGL context");
+    }
+
+    drawVerticesWithProgram(
+        GL_TRIANGLES, vertices, vertexCount, glProgram->handle(), false);
+}
+
 void OpenGLDevice::drawVertices(unsigned mode, const float* vertices, std::size_t vertexCount) {
+    drawVerticesWithProgram(mode, vertices, vertexCount, m_program, true);
+}
+
+void OpenGLDevice::drawVerticesWithProgram(
+    unsigned mode,
+    const float* vertices,
+    std::size_t vertexCount,
+    unsigned program,
+    bool uploadViewProjection) {
     if (vertices == nullptr) {
         throw std::invalid_argument("Vertex data must not be null for a non-empty draw");
     }
@@ -310,9 +422,11 @@ void OpenGLDevice::drawVertices(unsigned mode, const float* vertices, std::size_
 
     makeContextCurrent();
     const auto byteSize = static_cast<GLsizeiptr>(vertexCount * 7 * sizeof(float));
-    m_gl.useProgram(m_program);
-    m_gl.uniformMatrix4fv(
-        m_viewProjectionLocation, 1, GL_FALSE, &m_viewProjectionMatrix[0][0]);
+    m_gl.useProgram(program);
+    if (uploadViewProjection) {
+        m_gl.uniformMatrix4fv(
+            m_viewProjectionLocation, 1, GL_FALSE, &m_viewProjectionMatrix[0][0]);
+    }
     m_gl.bindVertexArray(m_vao);
     m_gl.bindBuffer(GL_ARRAY_BUFFER, m_vbo);
     m_gl.bufferData(GL_ARRAY_BUFFER, byteSize, vertices, GL_DYNAMIC_DRAW);
