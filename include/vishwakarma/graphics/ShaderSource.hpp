@@ -2,24 +2,23 @@
 
 #include <vishwakarma/graphics/ShaderStage.hpp>
 
-#include <stdexcept>
+#include <filesystem>
 #include <string>
-#include <utility>
 
 namespace vishwakarma::graphics {
 
 /// Owns source text and its programmable graphics-pipeline stage.
 ///
-/// This is a backend-independent value type. It deliberately does not compile
-/// or retain a GPU object; compilation is handled by the shader backend layer.
+/// This backend-independent value type does not compile or retain a GPU
+/// object. Use fromFile() to load source text from a UTF-8/ASCII GLSL file.
 class ShaderSource {
 public:
-    ShaderSource(ShaderStage stage, std::string source)
-        : m_stage(stage), m_source(std::move(source)) {
-        if (m_source.find_first_not_of(" \t\n\r") == std::string::npos) {
-            throw std::invalid_argument("Shader source must not be empty or whitespace-only");
-        }
-    }
+    ShaderSource(ShaderStage stage, std::string source);
+
+    /// Loads a shader source file. Throws std::runtime_error when the file
+    /// cannot be opened or read, and std::invalid_argument for empty content.
+    [[nodiscard]] static ShaderSource fromFile(
+        ShaderStage stage, const std::filesystem::path& filePath);
 
     [[nodiscard]] ShaderStage stage() const noexcept { return m_stage; }
     [[nodiscard]] const std::string& source() const noexcept { return m_source; }
