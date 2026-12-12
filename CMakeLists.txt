@@ -28,6 +28,7 @@ add_library(vishwakarma_graphics STATIC
     src/platform/Window.cpp
     src/graphics/DeviceFactory.cpp
     src/backends/opengl/OpenGLDevice.cpp
+    src/backends/opengl/OpenGLShader.cpp
     src/backends/opengl/GlLoader.cpp
 
     ${VISHWAKARMA_CAMERA_SOURCES}

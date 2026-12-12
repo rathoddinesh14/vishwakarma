@@ -36,6 +36,9 @@ constexpr GLenum GL_COMPILE_STATUS = 0x8B81;
 constexpr GLenum GL_LINK_STATUS = 0x8B82;
 constexpr GLenum GL_INFO_LOG_LENGTH = 0x8B84;
 constexpr GLenum GL_VERTEX_SHADER = 0x8B31;
+constexpr GLenum GL_TESS_CONTROL_SHADER = 0x8E88;
+constexpr GLenum GL_TESS_EVALUATION_SHADER = 0x8E87;
+constexpr GLenum GL_GEOMETRY_SHADER = 0x8DD9;
 constexpr GLenum GL_FRAGMENT_SHADER = 0x8B30;
 
 using PFNGLCLEARCOLORPROC = void (*)(GLfloat, GLfloat, GLfloat, GLfloat);
