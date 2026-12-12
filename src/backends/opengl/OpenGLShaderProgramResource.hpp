@@ -21,6 +21,7 @@ public:
 
     void bind() const override;
     void unbind() const override;
+    void reload(const std::vector<ShaderSource>& sources) override;
     void setUniform(const std::string& name, int value) const override;
     void setUniform(const std::string& name, float value) const override;
     void setUniform(const std::string& name,

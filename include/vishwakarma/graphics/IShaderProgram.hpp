@@ -1,7 +1,10 @@
 #pragma once
 
+#include <vishwakarma/graphics/ShaderSource.hpp>
+
 #include <array>
 #include <string>
+#include <vector>
 
 namespace vishwakarma::graphics {
 
@@ -26,6 +29,16 @@ public:
 
     virtual void bind() const = 0;
     virtual void unbind() const = 0;
+
+    /**
+     * Rebuilds this program from new shader sources.
+     *
+     * Implementations should provide the strong exception guarantee: build
+     * the replacement first, then commit it only after successful compilation
+     * and linking. If rebuilding fails, the existing program remains usable.
+     * The replacement is not implicitly bound after a successful reload.
+     */
+    virtual void reload(const std::vector<ShaderSource>& sources) = 0;
 
     virtual void setUniform(const std::string& name, int value) const = 0;
     virtual void setUniform(const std::string& name, float value) const = 0;

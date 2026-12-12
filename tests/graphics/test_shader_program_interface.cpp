@@ -14,6 +14,7 @@ class MockShaderProgram final : public IShaderProgram {
 public:
     void bind() const override { bound = true; }
     void unbind() const override { bound = false; }
+    void reload(const std::vector<ShaderSource>&) override {}
 
     void setUniform(const std::string&, int) const override { ++updates; }
     void setUniform(const std::string&, float) const override { ++updates; }

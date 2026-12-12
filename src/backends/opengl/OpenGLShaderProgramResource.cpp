@@ -38,6 +38,21 @@ void OpenGLShaderProgramResource::unbind() const {
     m_pipeline->unbind();
 }
 
+void OpenGLShaderProgramResource::reload(
+    const std::vector<ShaderSource>& sources) {
+    m_context->makeCurrent();
+
+    // Build the complete replacement while the current pipeline remains live.
+    // If compilation or linking throws, replacement construction unwinds and
+    // m_pipeline is untouched. swap() is the commit point.
+    auto replacement =
+        std::make_unique<OpenGLShaderPipeline>(m_context->gl, sources);
+    m_pipeline.swap(replacement);
+
+    // 'replacement' now owns the previous pipeline and destroys it here,
+    // while the owning OpenGL context is still current.
+}
+
 void OpenGLShaderProgramResource::setUniform(const std::string& name, int value) const {
     m_context->makeCurrent();
     m_pipeline->setUniform(name, static_cast<GLint>(value));
