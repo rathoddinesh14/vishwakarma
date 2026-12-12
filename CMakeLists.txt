@@ -28,6 +28,7 @@ add_library(vishwakarma_graphics STATIC
     src/platform/Window.cpp
     src/graphics/DeviceFactory.cpp
     src/graphics/ShaderSource.cpp
+    src/graphics/ShaderFileWatcher.cpp
     src/backends/opengl/OpenGLDevice.cpp
     src/backends/opengl/OpenGLShader.cpp
     src/backends/opengl/OpenGLShaderProgram.cpp
