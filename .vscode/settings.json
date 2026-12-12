@@ -1,0 +1,14 @@
+{
+  "editor.inlayHints.enabled": "on",
+  "C_Cpp.inlayHints.autoDeclarationTypes.enabled": true,
+  "C_Cpp.inlayHints.parameterNames.enabled": true,
+  "C_Cpp.inlayHints.referenceOperator.enabled": true,
+  "cmake.ctest.testExplorerIntegrationEnabled": true,
+  "coverage-gutters.coverageBaseDir": "build/linux-ninja-coverage",
+  "coverage-gutters.coverageFileNames": [
+    "coverage.xml"
+  ],
+  "[cmake]": {
+    "editor.inlayHints.enabled": "on"
+  }
+}

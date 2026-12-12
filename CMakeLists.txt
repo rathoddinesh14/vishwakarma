@@ -13,13 +13,24 @@ include(cmake/CompilerWarnings.cmake)
 
 find_package(OpenGL REQUIRED)
 find_package(Threads REQUIRED)
+
+vishwakarma_resolve_aryabhatta()
 vishwakarma_resolve_glfw()
+
+# Automatically discover Camera Core, Projection and Controller sources.
+file(
+    GLOB_RECURSE VISHWAKARMA_CAMERA_SOURCES
+    CONFIGURE_DEPENDS
+    "${PROJECT_SOURCE_DIR}/src/camera/*.cpp"
+)
 
 add_library(vishwakarma_graphics STATIC
     src/platform/Window.cpp
     src/graphics/DeviceFactory.cpp
     src/backends/opengl/OpenGLDevice.cpp
     src/backends/opengl/GlLoader.cpp
+
+    ${VISHWAKARMA_CAMERA_SOURCES}
 )
 add_library(Vishwakarma::Graphics ALIAS vishwakarma_graphics)
 
@@ -29,6 +40,9 @@ target_include_directories(vishwakarma_graphics
         $<INSTALL_INTERFACE:include>
 )
 target_link_libraries(vishwakarma_graphics
+    PUBLIC
+        Aryabhatta::Math
+
     PRIVATE
         ${VISHWAKARMA_GLFW_TARGET}
         OpenGL::GL

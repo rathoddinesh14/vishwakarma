@@ -1,0 +1,15 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Coverage: Build and Test",
+      "type": "shell",
+      "command": "cmake --preset linux-ninja-coverage && cmake --build --preset linux-ninja-coverage && ctest --preset linux-ninja-coverage && gcovr --root \"${workspaceFolder}\" --xml-pretty --output \"${workspaceFolder}/build/linux-ninja-coverage/coverage.xml\" \"${workspaceFolder}/build/linux-ninja-coverage\"",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "group": "test",
+      "problemMatcher": []
+    }
+  ]
+}

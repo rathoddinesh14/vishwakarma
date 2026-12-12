@@ -20,6 +20,8 @@ struct WindowDesc {
     std::string title = "Vishwakarma";
     bool resizable = true;
     bool debugContext = false;
+    /// Requested depth-buffer size; 24 bits by default.
+    int depthBits = 24;
 };
 
 /// Owns a GLFW window and its OpenGL context.
@@ -37,7 +39,6 @@ public:
     [[nodiscard]] bool shouldClose() const;
     void pollEvents();
     void swapBuffers();
-
     [[nodiscard]] int width() const;
     [[nodiscard]] int height() const;
 
@@ -47,7 +48,6 @@ public:
 
 private:
     friend struct ::vishwakarma::graphics::detail::WindowAccess;
-
     std::shared_ptr<detail::WindowState> m_state;
 };
 

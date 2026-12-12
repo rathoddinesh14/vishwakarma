@@ -11,6 +11,7 @@
 #include <thread>
 #include <utility>
 
+/// GLFW-backed window lifecycle and callback implementation.
 namespace vishwakarma::platform::detail {
 namespace {
 
@@ -116,6 +117,9 @@ Window::Window(const WindowDesc& desc) {
     if (desc.width <= 0 || desc.height <= 0) {
         throw std::invalid_argument("Window dimensions must be positive");
     }
+    if (desc.depthBits < 0) {
+        throw std::invalid_argument("Window depth buffer size must not be negative");
+    }
 
     auto state = std::make_shared<detail::WindowState>();
     state->ownerThread = std::this_thread::get_id();
@@ -127,6 +131,7 @@ Window::Window(const WindowDesc& desc) {
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
     glfwWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, desc.debugContext ? GLFW_TRUE : GLFW_FALSE);
     glfwWindowHint(GLFW_RESIZABLE, desc.resizable ? GLFW_TRUE : GLFW_FALSE);
+    glfwWindowHint(GLFW_DEPTH_BITS, desc.depthBits);
 #if defined(__APPLE__)
     glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GLFW_TRUE);
 #endif

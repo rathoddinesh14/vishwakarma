@@ -4,6 +4,7 @@
 #include "../../platform/WindowState.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <limits>
 #include <stdexcept>
 #include <string>
@@ -13,17 +14,33 @@
 
 #include <GLFW/glfw3.h>
 
+/// OpenGL implementation of the backend-neutral graphics device contract.
 namespace vishwakarma::graphics {
 namespace {
+
+GLenum toGlDepthCompareOp(DepthCompareOp op) {
+    switch (op) {
+    case DepthCompareOp::Never: return GL_NEVER;
+    case DepthCompareOp::Less: return GL_LESS;
+    case DepthCompareOp::Equal: return GL_EQUAL;
+    case DepthCompareOp::LessEqual: return GL_LEQUAL;
+    case DepthCompareOp::Greater: return GL_GREATER;
+    case DepthCompareOp::NotEqual: return GL_NOTEQUAL;
+    case DepthCompareOp::GreaterEqual: return GL_GEQUAL;
+    case DepthCompareOp::Always: return GL_ALWAYS;
+    }
+    throw std::invalid_argument("Invalid depth comparison operation");
+}
 
 const char* kVertexShader = R"GLSL(
 #version 450 core
 layout(location = 0) in vec3 aPos;
 layout(location = 1) in vec4 aColor;
+uniform mat4 uViewProjection;
 out vec4 vColor;
 void main() {
     vColor = aColor;
-    gl_Position = vec4(aPos, 1.0);
+    gl_Position = uViewProjection * vec4(aPos, 1.0);
 }
 )GLSL";
 
@@ -147,6 +164,10 @@ void OpenGLDevice::createPipeline() {
             throw std::runtime_error("OpenGL shader program linking failed: " +
                                      programLog(m_gl, m_program));
         }
+        m_viewProjectionLocation = m_gl.getUniformLocation(m_program, "uViewProjection");
+        if (m_viewProjectionLocation < 0) {
+            throw std::runtime_error("OpenGL shader is missing uViewProjection uniform");
+        }
     } catch (...) {
         m_gl.deleteShader(vertexShader);
         if (fragmentShader != 0) {
@@ -202,8 +223,52 @@ void OpenGLDevice::resize(int width, int height) {
 
 void OpenGLDevice::beginFrame(const Color& clearColor) {
     makeContextCurrent();
-    m_gl.clearColor(clearColor[0], clearColor[1], clearColor[2], clearColor[3]);
+
+    // Always clear depth, even when depth writes are disabled.
+    m_gl.depthMask(GL_TRUE);
+
+    m_gl.clearColor(
+        clearColor[0],
+        clearColor[1],
+        clearColor[2],
+        clearColor[3]
+    );
+
     m_gl.clear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+    // Restore the configured depth state for rendering.
+    applyDepthState();
+}
+
+void OpenGLDevice::setViewProjectionMatrix(const aryabhatta::math::Mat4& matrix) {
+    for (int column = 0; column < 4; ++column) {
+        for (int row = 0; row < 4; ++row) {
+            if (!std::isfinite(matrix[column][row])) {
+                throw std::invalid_argument("View-projection matrix must be finite");
+            }
+        }
+    }
+    m_viewProjectionMatrix = matrix;
+}
+
+void OpenGLDevice::setDepthState(const DepthState& state) {
+    switch (state.compareOp) {
+    case DepthCompareOp::Never: case DepthCompareOp::Less:
+    case DepthCompareOp::Equal: case DepthCompareOp::LessEqual:
+    case DepthCompareOp::Greater: case DepthCompareOp::NotEqual:
+    case DepthCompareOp::GreaterEqual: case DepthCompareOp::Always:
+        break;
+    default:
+        throw std::invalid_argument("Invalid depth comparison operation");
+    }
+    m_depthState = state;
+}
+
+void OpenGLDevice::applyDepthState() {
+    if (m_depthState.testEnabled) m_gl.enable(GL_DEPTH_TEST);
+    else m_gl.disable(GL_DEPTH_TEST);
+    m_gl.depthMask(m_depthState.writeEnabled ? GL_TRUE : GL_FALSE);
+    m_gl.depthFunc(toGlDepthCompareOp(m_depthState.compareOp));
 }
 
 void OpenGLDevice::drawPoints(const float* vertices, std::size_t vertexCount) {
@@ -246,6 +311,8 @@ void OpenGLDevice::drawVertices(unsigned mode, const float* vertices, std::size_
     makeContextCurrent();
     const auto byteSize = static_cast<GLsizeiptr>(vertexCount * 7 * sizeof(float));
     m_gl.useProgram(m_program);
+    m_gl.uniformMatrix4fv(
+        m_viewProjectionLocation, 1, GL_FALSE, &m_viewProjectionMatrix[0][0]);
     m_gl.bindVertexArray(m_vao);
     m_gl.bindBuffer(GL_ARRAY_BUFFER, m_vbo);
     m_gl.bufferData(GL_ARRAY_BUFFER, byteSize, vertices, GL_DYNAMIC_DRAW);
