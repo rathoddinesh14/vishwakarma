@@ -293,11 +293,61 @@ void OpenGLDevice::drawPoints(const float* vertices, std::size_t vertexCount) {
     drawVertices(GL_POINTS, vertices, vertexCount);
 }
 
+void OpenGLDevice::drawPoints(
+    const float* vertices,
+    std::size_t vertexCount,
+    const IShaderProgram& program) {
+    if (vertexCount == 0) {
+        return;
+    }
+
+    const auto* glProgram =
+        dynamic_cast<const detail::OpenGLShaderProgramResource*>(&program);
+    if (glProgram == nullptr) {
+        throw std::invalid_argument(
+            "Shader program belongs to an incompatible backend");
+    }
+    if (!glProgram->usesContext(m_contextState)) {
+        throw std::invalid_argument(
+            "Shader program belongs to a different OpenGL context");
+    }
+
+    if (m_gl.pointSize) {
+        makeContextCurrent();
+        m_gl.pointSize(12.0f);
+    }
+    drawVerticesWithProgram(
+        GL_POINTS, vertices, vertexCount, glProgram->handle(), false);
+}
+
 void OpenGLDevice::drawLines(const float* vertices, std::size_t vertexCount) {
     if (vertexCount < 2 || vertexCount % 2 != 0) {
         return;
     }
     drawVertices(GL_LINES, vertices, vertexCount);
+}
+
+void OpenGLDevice::drawLines(
+    const float* vertices,
+    std::size_t vertexCount,
+    const IShaderProgram& program) {
+    if (vertexCount < 2 || vertexCount % 2 != 0) {
+        return;
+    }
+
+    const auto* glProgram =
+        dynamic_cast<const detail::OpenGLShaderProgramResource*>(&program);
+    if (glProgram == nullptr) {
+        throw std::invalid_argument(
+            "Shader program belongs to an incompatible backend");
+    }
+    if (!glProgram->usesContext(m_contextState)) {
+        throw std::invalid_argument(
+            "Shader program belongs to a different OpenGL context");
+    }
+
+    drawVerticesWithProgram(
+        GL_LINES, vertices, vertexCount, glProgram->handle(), false);
 }
 
 void OpenGLDevice::drawTriangles(const float* vertices, std::size_t vertexCount) {
@@ -307,7 +357,39 @@ void OpenGLDevice::drawTriangles(const float* vertices, std::size_t vertexCount)
     drawVertices(GL_TRIANGLES, vertices, vertexCount);
 }
 
+void OpenGLDevice::drawTriangles(
+    const float* vertices,
+    std::size_t vertexCount,
+    const IShaderProgram& program) {
+    if (vertexCount < 3 || vertexCount % 3 != 0) {
+        return;
+    }
+
+    const auto* glProgram =
+        dynamic_cast<const detail::OpenGLShaderProgramResource*>(&program);
+    if (glProgram == nullptr) {
+        throw std::invalid_argument(
+            "Shader program belongs to an incompatible backend");
+    }
+    if (!glProgram->usesContext(m_contextState)) {
+        throw std::invalid_argument(
+            "Shader program belongs to a different OpenGL context");
+    }
+
+    drawVerticesWithProgram(
+        GL_TRIANGLES, vertices, vertexCount, glProgram->handle(), false);
+}
+
 void OpenGLDevice::drawVertices(unsigned mode, const float* vertices, std::size_t vertexCount) {
+    drawVerticesWithProgram(mode, vertices, vertexCount, m_program, true);
+}
+
+void OpenGLDevice::drawVerticesWithProgram(
+    unsigned mode,
+    const float* vertices,
+    std::size_t vertexCount,
+    unsigned program,
+    bool uploadViewProjection) {
     if (vertices == nullptr) {
         throw std::invalid_argument("Vertex data must not be null for a non-empty draw");
     }
@@ -321,9 +403,11 @@ void OpenGLDevice::drawVertices(unsigned mode, const float* vertices, std::size_
 
     makeContextCurrent();
     const auto byteSize = static_cast<GLsizeiptr>(vertexCount * 7 * sizeof(float));
-    m_gl.useProgram(m_program);
-    m_gl.uniformMatrix4fv(
-        m_viewProjectionLocation, 1, GL_FALSE, &m_viewProjectionMatrix[0][0]);
+    m_gl.useProgram(program);
+    if (uploadViewProjection) {
+        m_gl.uniformMatrix4fv(
+            m_viewProjectionLocation, 1, GL_FALSE, &m_viewProjectionMatrix[0][0]);
+    }
     m_gl.bindVertexArray(m_vao);
     m_gl.bindBuffer(GL_ARRAY_BUFFER, m_vbo);
     m_gl.bufferData(GL_ARRAY_BUFFER, byteSize, vertices, GL_DYNAMIC_DRAW);

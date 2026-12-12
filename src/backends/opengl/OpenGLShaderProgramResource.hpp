@@ -33,6 +33,13 @@ public:
                            const std::array<float, 16>& columnMajor,
                            bool transpose = false) const override;
 
+    [[nodiscard]] GLuint handle() const noexcept { return m_pipeline->handle(); }
+
+    [[nodiscard]] bool usesContext(
+        const std::shared_ptr<OpenGLContextState>& context) const noexcept {
+        return m_context == context;
+    }
+
 private:
     std::shared_ptr<OpenGLContextState> m_context;
     // Declared after m_context: it is destroyed first, while the GL table

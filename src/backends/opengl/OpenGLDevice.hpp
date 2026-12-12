@@ -26,14 +26,32 @@ public:
     [[nodiscard]] std::unique_ptr<IShaderProgram>
     createShaderProgram(const std::vector<ShaderSource>& sources) override;
     void drawPoints(const float* vertices, std::size_t vertexCount) override;
+    void drawPoints(
+        const float* vertices,
+        std::size_t vertexCount,
+        const IShaderProgram& program) override;
     void drawLines(const float* vertices, std::size_t vertexCount) override;
+    void drawLines(
+        const float* vertices,
+        std::size_t vertexCount,
+        const IShaderProgram& program) override;
     void drawTriangles(const float* vertices, std::size_t vertexCount) override;
+    void drawTriangles(
+        const float* vertices,
+        std::size_t vertexCount,
+        const IShaderProgram& program) override;
     void endFrame() override;
     [[nodiscard]] std::string_view name() const noexcept override { return "OpenGL"; }
 
 private:
     void makeContextCurrent() const;
     void drawVertices(unsigned mode, const float* vertices, std::size_t vertexCount);
+    void drawVerticesWithProgram(
+        unsigned mode,
+        const float* vertices,
+        std::size_t vertexCount,
+        unsigned program,
+        bool uploadViewProjection);
     void createPipeline();
     void destroyPipeline() noexcept;
     void applyDepthState();

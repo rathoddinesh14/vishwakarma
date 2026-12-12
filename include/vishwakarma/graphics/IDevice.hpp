@@ -42,8 +42,20 @@ public:
 
     /// Interleaved vertex layout: x y z r g b a.
     virtual void drawPoints(const float* vertices, std::size_t vertexCount) = 0;
+    virtual void drawPoints(
+        const float* vertices,
+        std::size_t vertexCount,
+        const IShaderProgram& program) = 0;
     virtual void drawLines(const float* vertices, std::size_t vertexCount) = 0;
+    virtual void drawLines(
+        const float* vertices,
+        std::size_t vertexCount,
+        const IShaderProgram& program) = 0;
     virtual void drawTriangles(const float* vertices, std::size_t vertexCount) = 0;
+    virtual void drawTriangles(
+        const float* vertices,
+        std::size_t vertexCount,
+        const IShaderProgram& program) = 0;
     virtual void endFrame() = 0;
     [[nodiscard]] virtual std::string_view name() const noexcept = 0;
 
