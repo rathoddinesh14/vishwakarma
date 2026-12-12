@@ -17,13 +17,20 @@ find_package(Threads REQUIRED)
 vishwakarma_resolve_aryabhatta()
 vishwakarma_resolve_glfw()
 
+# Automatically discover Camera Core, Projection and Controller sources.
+file(
+    GLOB_RECURSE VISHWAKARMA_CAMERA_SOURCES
+    CONFIGURE_DEPENDS
+    "${PROJECT_SOURCE_DIR}/src/camera/*.cpp"
+)
+
 add_library(vishwakarma_graphics STATIC
     src/platform/Window.cpp
     src/graphics/DeviceFactory.cpp
     src/backends/opengl/OpenGLDevice.cpp
     src/backends/opengl/GlLoader.cpp
 
-    src/camera/core/CameraPose.cpp
+    ${VISHWAKARMA_CAMERA_SOURCES}
 )
 add_library(Vishwakarma::Graphics ALIAS vishwakarma_graphics)
 
