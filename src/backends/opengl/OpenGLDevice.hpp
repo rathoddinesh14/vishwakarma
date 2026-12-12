@@ -2,10 +2,12 @@
 
 #include <vishwakarma/graphics/IDevice.hpp>
 #include <vishwakarma/platform/Window.hpp>
+#include "OpenGLContextState.hpp"
 #include "GlLoader.hpp"
 
 #include <memory>
 #include <thread>
+#include <vector>
 
 namespace vishwakarma::platform::detail { struct WindowState; }
 
@@ -21,6 +23,8 @@ public:
     void beginFrame(const Color& clearColor) override;
     void setViewProjectionMatrix(const aryabhatta::math::Mat4& matrix) override;
     void setDepthState(const DepthState& state) override;
+    [[nodiscard]] std::unique_ptr<IShaderProgram>
+    createShaderProgram(const std::vector<ShaderSource>& sources) override;
     void drawPoints(const float* vertices, std::size_t vertexCount) override;
     void drawLines(const float* vertices, std::size_t vertexCount) override;
     void drawTriangles(const float* vertices, std::size_t vertexCount) override;
@@ -34,9 +38,10 @@ private:
     void destroyPipeline() noexcept;
     void applyDepthState();
 
+    std::shared_ptr<detail::OpenGLContextState> m_contextState;
     std::shared_ptr<platform::detail::WindowState> m_windowState;
     std::thread::id m_ownerThread;
-    GLFunctions m_gl;
+    GLFunctions& m_gl;
     int m_width = 0;
     int m_height = 0;
     bool m_glLoaded = false;

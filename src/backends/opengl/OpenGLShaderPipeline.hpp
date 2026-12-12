@@ -3,7 +3,9 @@
 #include "OpenGLShader.hpp"
 #include "OpenGLShaderProgram.hpp"
 
+#include <array>
 #include <memory>
+#include <string>
 #include <vector>
 
 namespace vishwakarma::graphics::detail {
@@ -30,6 +32,29 @@ public:
     [[nodiscard]] GLuint handle() const noexcept { return m_program->handle(); }
     void bind() const { m_program->bind(); }
     void unbind() const { m_program->unbind(); }
+    void setUniform(const std::string& name, GLint value) const {
+        m_program->setUniform(name, value);
+    }
+    void setUniform(const std::string& name, GLfloat value) const {
+        m_program->setUniform(name, value);
+    }
+    void setUniform(const std::string& name,
+                    const std::array<GLfloat, 2>& value) const {
+        m_program->setUniform(name, value);
+    }
+    void setUniform(const std::string& name,
+                    const std::array<GLfloat, 3>& value) const {
+        m_program->setUniform(name, value);
+    }
+    void setUniform(const std::string& name,
+                    const std::array<GLfloat, 4>& value) const {
+        m_program->setUniform(name, value);
+    }
+    void setUniformMatrix4(const std::string& name,
+                           const std::array<GLfloat, 16>& value,
+                           bool transpose = false) const {
+        m_program->setUniformMatrix4(name, value, transpose);
+    }
 
 private:
     static void validateStages(const std::vector<ShaderSource>& sources);

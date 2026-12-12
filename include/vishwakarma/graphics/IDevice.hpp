@@ -1,10 +1,14 @@
 #pragma once
 
 #include <vishwakarma/graphics/Types.hpp>
+#include <vishwakarma/graphics/IShaderProgram.hpp>
+#include <vishwakarma/graphics/ShaderSource.hpp>
 #include <aryabhatta/math/math.hpp>
 
 #include <cstddef>
+#include <memory>
 #include <string_view>
+#include <vector>
 
 namespace vishwakarma::graphics {
 
@@ -31,6 +35,10 @@ public:
 
     /// Sets depth test, write mask, and comparison operation for subsequent frames.
     virtual void setDepthState(const DepthState& state) = 0;
+
+    /// Creates a linked shader program that owns its backend resources.
+    [[nodiscard]] virtual std::unique_ptr<IShaderProgram>
+    createShaderProgram(const std::vector<ShaderSource>& sources) = 0;
 
     /// Interleaved vertex layout: x y z r g b a.
     virtual void drawPoints(const float* vertices, std::size_t vertexCount) = 0;

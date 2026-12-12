@@ -1,6 +1,7 @@
 #include "OpenGLDevice.hpp"
 
 #include "GlLoader.hpp"
+#include "OpenGLShaderProgramResource.hpp"
 #include "../../platform/WindowState.hpp"
 
 #include <algorithm>
@@ -92,7 +93,10 @@ void main() {
 } // namespace
 
 OpenGLDevice::OpenGLDevice(std::shared_ptr<platform::detail::WindowState> windowState)
-    : m_windowState(std::move(windowState)), m_ownerThread(std::this_thread::get_id()) {
+    : m_contextState(std::make_shared<detail::OpenGLContextState>(windowState)),
+      m_windowState(std::move(windowState)),
+      m_ownerThread(std::this_thread::get_id()),
+      m_gl(m_contextState->gl) {
     if (!m_windowState || !m_windowState->window) {
         throw std::invalid_argument("OpenGLDevice requires a live Vishwakarma window");
     }
@@ -262,6 +266,13 @@ void OpenGLDevice::setDepthState(const DepthState& state) {
         throw std::invalid_argument("Invalid depth comparison operation");
     }
     m_depthState = state;
+}
+
+std::unique_ptr<IShaderProgram> OpenGLDevice::createShaderProgram(
+    const std::vector<ShaderSource>& sources) {
+    makeContextCurrent();
+    return std::make_unique<detail::OpenGLShaderProgramResource>(
+        m_contextState, sources);
 }
 
 void OpenGLDevice::applyDepthState() {
