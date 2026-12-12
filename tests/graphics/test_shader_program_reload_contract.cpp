@@ -14,6 +14,7 @@ class ReloadContractProbe final : public IShaderProgram {
 public:
     void bind() const override {}
     void unbind() const override {}
+    void bindUniformBlock(const std::string&, std::uint32_t) const override {}
 
     void reload(const std::vector<ShaderSource>& sources) override {
         lastStages.clear();

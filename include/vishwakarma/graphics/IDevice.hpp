@@ -1,6 +1,7 @@
 #pragma once
 
 #include <vishwakarma/graphics/Types.hpp>
+#include <vishwakarma/graphics/IUniformBuffer.hpp>
 #include <vishwakarma/graphics/IShaderProgram.hpp>
 #include <vishwakarma/graphics/ShaderSource.hpp>
 #include <aryabhatta/math/math.hpp>
@@ -39,6 +40,12 @@ public:
     /// Creates a linked shader program that owns its backend resources.
     [[nodiscard]] virtual std::unique_ptr<IShaderProgram>
     createShaderProgram(const std::vector<ShaderSource>& sources) = 0;
+
+    /// Creates a GPU uniform buffer with optional initial data.
+    [[nodiscard]] virtual std::unique_ptr<IUniformBuffer> createUniformBuffer(
+        std::size_t byteSize,
+        UniformBufferUsage usage = UniformBufferUsage::DynamicDraw,
+        const void* initialData = nullptr) = 0;
 
     /// Interleaved vertex layout: x y z r g b a.
     virtual void drawPoints(const float* vertices, std::size_t vertexCount) = 0;

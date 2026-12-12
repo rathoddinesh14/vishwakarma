@@ -22,6 +22,8 @@ public:
     void bind() const override;
     void unbind() const override;
     void reload(const std::vector<ShaderSource>& sources) override;
+    void bindUniformBlock(
+        const std::string& blockName, std::uint32_t bindingPoint) const override;
     [[nodiscard]] const ShaderProgramDiagnostics& diagnostics() const override;
     void setUniform(const std::string& name, int value) const override;
     void setUniform(const std::string& name, float value) const override;

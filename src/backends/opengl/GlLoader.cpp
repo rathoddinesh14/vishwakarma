@@ -31,7 +31,9 @@ GLFunctions loadGl(GLProcAddress resolver) {
     VK_LOAD(genBuffers, "glGenBuffers");
     VK_LOAD(bindBuffer, "glBindBuffer");
     VK_LOAD(bufferData, "glBufferData");
+    VK_LOAD(bufferSubData, "glBufferSubData");
     VK_LOAD(deleteBuffers, "glDeleteBuffers");
+    VK_LOAD(bindBufferBase, "glBindBufferBase");
     VK_LOAD(genVertexArrays, "glGenVertexArrays");
     VK_LOAD(bindVertexArray, "glBindVertexArray");
     VK_LOAD(deleteVertexArrays, "glDeleteVertexArrays");
@@ -51,6 +53,8 @@ GLFunctions loadGl(GLProcAddress resolver) {
     VK_LOAD(getActiveUniform, "glGetActiveUniform");
     VK_LOAD(getActiveAttrib, "glGetActiveAttrib");
     VK_LOAD(getAttribLocation, "glGetAttribLocation");
+    VK_LOAD(getUniformBlockIndex, "glGetUniformBlockIndex");
+    VK_LOAD(uniformBlockBinding, "glUniformBlockBinding");
     VK_LOAD(deleteProgram, "glDeleteProgram");
     VK_LOAD(useProgram, "glUseProgram");
     VK_LOAD(getUniformLocation, "glGetUniformLocation");

@@ -4,6 +4,7 @@
 #include <vishwakarma/graphics/ShaderSource.hpp>
 
 #include <array>
+#include <cstdint>
 #include <string>
 #include <vector>
 
@@ -40,6 +41,10 @@ public:
      * The replacement is not implicitly bound after a successful reload.
      */
     virtual void reload(const std::vector<ShaderSource>& sources) = 0;
+
+    /// Associates an active GLSL uniform block with an indexed binding point.
+    virtual void bindUniformBlock(
+        const std::string& blockName, std::uint32_t bindingPoint) const = 0;
 
     /**
      * Returns diagnostics for the currently linked program.

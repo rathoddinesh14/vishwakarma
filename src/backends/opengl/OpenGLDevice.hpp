@@ -25,6 +25,10 @@ public:
     void setDepthState(const DepthState& state) override;
     [[nodiscard]] std::unique_ptr<IShaderProgram>
     createShaderProgram(const std::vector<ShaderSource>& sources) override;
+    [[nodiscard]] std::unique_ptr<IUniformBuffer> createUniformBuffer(
+        std::size_t byteSize,
+        UniformBufferUsage usage = UniformBufferUsage::DynamicDraw,
+        const void* initialData = nullptr) override;
     void drawPoints(const float* vertices, std::size_t vertexCount) override;
     void drawPoints(
         const float* vertices,

@@ -21,6 +21,10 @@ std::string g_log;
 std::vector<GLuint> g_attachedShaders;
 GLint g_activeUniforms = 0;
 GLint g_activeAttributes = 0;
+GLuint g_uniformBlockIndex = 3;
+GLuint g_boundUniformBlockProgram = 0;
+GLuint g_boundUniformBlockIndex = 0;
+GLuint g_uniformBlockBindingPoint = 0;
 
 GLuint fakeCreateProgram() { return g_nextProgram; }
 void fakeAttachShader(GLuint program, GLuint shader) {
@@ -76,6 +80,14 @@ GLint fakeGetUniformLocation(GLuint, const GLchar* name) {
 GLint fakeGetAttribLocation(GLuint, const GLchar* name) {
     return std::string(name) == "aPosition" ? 2 : -1;
 }
+GLuint fakeGetUniformBlockIndex(GLuint, const GLchar* name) {
+    return std::string(name) == "CameraData" ? g_uniformBlockIndex : GL_INVALID_INDEX;
+}
+void fakeUniformBlockBinding(GLuint program, GLuint index, GLuint bindingPoint) {
+    g_boundUniformBlockProgram = program;
+    g_boundUniformBlockIndex = index;
+    g_uniformBlockBindingPoint = bindingPoint;
+}
 void fakeDeleteProgram(GLuint program) { g_deletedProgram = program; }
 void fakeUseProgram(GLuint program) { g_boundProgram = program; }
 
@@ -89,6 +101,8 @@ GLFunctions makeFunctions() {
     gl.getActiveUniform = fakeGetActiveUniform;
     gl.getActiveAttrib = fakeGetActiveAttrib;
     gl.getAttribLocation = fakeGetAttribLocation;
+    gl.getUniformBlockIndex = fakeGetUniformBlockIndex;
+    gl.uniformBlockBinding = fakeUniformBlockBinding;
     gl.deleteProgram = fakeDeleteProgram;
     gl.useProgram = fakeUseProgram;
     gl.getUniformLocation = fakeGetUniformLocation;
@@ -105,6 +119,10 @@ void resetMocks() {
     g_attachedShaders.clear();
     g_activeUniforms = 0;
     g_activeAttributes = 0;
+    g_uniformBlockIndex = 3;
+    g_boundUniformBlockProgram = 0;
+    g_boundUniformBlockIndex = 0;
+    g_uniformBlockBindingPoint = 0;
 }
 
 } // namespace
@@ -182,6 +200,29 @@ TEST_CASE("OpenGLShaderProgram bind and unbind select the expected program") {
 
     program.unbind();
     REQUIRE(g_boundProgram == 0);
+}
+
+TEST_CASE("OpenGLShaderProgram binds active uniform blocks") {
+    resetMocks();
+    const auto gl = makeFunctions();
+    OpenGLShaderProgram program{gl, {5}};
+
+    program.bindUniformBlock("CameraData", 2);
+
+    REQUIRE(g_boundUniformBlockProgram == program.handle());
+    REQUIRE(g_boundUniformBlockIndex == g_uniformBlockIndex);
+    REQUIRE(g_uniformBlockBindingPoint == 2);
+}
+
+TEST_CASE("OpenGLShaderProgram rejects missing uniform blocks") {
+    resetMocks();
+    const auto gl = makeFunctions();
+    OpenGLShaderProgram program{gl, {5}};
+
+    REQUIRE_THROWS_WITH(
+        program.bindUniformBlock("MissingBlock", 2),
+        "Shader program has no active uniform block named: MissingBlock");
+    REQUIRE_THROWS_AS(program.bindUniformBlock("", 2), std::invalid_argument);
 }
 
 TEST_CASE("OpenGLShaderProgram validates required OpenGL entry points") {

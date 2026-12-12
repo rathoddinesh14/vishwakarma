@@ -2,6 +2,7 @@
 
 #include "GlLoader.hpp"
 #include "OpenGLShaderProgramResource.hpp"
+#include "OpenGLUniformBufferResource.hpp"
 #include "../../platform/WindowState.hpp"
 
 #include <algorithm>
@@ -273,6 +274,13 @@ std::unique_ptr<IShaderProgram> OpenGLDevice::createShaderProgram(
     makeContextCurrent();
     return std::make_unique<detail::OpenGLShaderProgramResource>(
         m_contextState, sources);
+}
+
+std::unique_ptr<IUniformBuffer> OpenGLDevice::createUniformBuffer(
+    std::size_t byteSize, UniformBufferUsage usage, const void* initialData) {
+    makeContextCurrent();
+    return std::make_unique<detail::OpenGLUniformBufferResource>(
+        m_contextState, byteSize, usage, initialData);
 }
 
 void OpenGLDevice::applyDepthState() {

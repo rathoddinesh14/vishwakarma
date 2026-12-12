@@ -27,6 +27,10 @@ TEST_CASE("OpenGL loader reports every missing required entry point", "[opengl][
     REQUIRE(message.find("glGetActiveUniform") != std::string::npos);
     REQUIRE(message.find("glGetActiveAttrib") != std::string::npos);
     REQUIRE(message.find("glGetAttribLocation") != std::string::npos);
+    REQUIRE(message.find("glBufferSubData") != std::string::npos);
+    REQUIRE(message.find("glBindBufferBase") != std::string::npos);
+    REQUIRE(message.find("glGetUniformBlockIndex") != std::string::npos);
+    REQUIRE(message.find("glUniformBlockBinding") != std::string::npos);
 }
 
 TEST_CASE("OpenGL loader rejects a null resolver", "[opengl][loader]") {

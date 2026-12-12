@@ -32,6 +32,7 @@ public:
 
     void bind() const;
     void unbind() const;
+    void bindUniformBlock(const std::string& blockName, GLuint bindingPoint) const;
 
     /// Returns a cached uniform location; -1 means the uniform is inactive or absent.
     [[nodiscard]] GLint uniformLocation(const std::string& name) const;

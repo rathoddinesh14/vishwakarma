@@ -38,6 +38,12 @@ void OpenGLShaderProgramResource::unbind() const {
     m_pipeline->unbind();
 }
 
+void OpenGLShaderProgramResource::bindUniformBlock(
+    const std::string& blockName, std::uint32_t bindingPoint) const {
+    m_context->makeCurrent();
+    m_pipeline->bindUniformBlock(blockName, static_cast<GLuint>(bindingPoint));
+}
+
 void OpenGLShaderProgramResource::reload(
     const std::vector<ShaderSource>& sources) {
     m_context->makeCurrent();

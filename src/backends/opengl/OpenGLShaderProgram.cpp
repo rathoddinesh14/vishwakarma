@@ -197,6 +197,26 @@ void OpenGLShaderProgram::unbind() const {
     m_gl->useProgram(0);
 }
 
+void OpenGLShaderProgram::bindUniformBlock(
+    const std::string& blockName, GLuint bindingPoint) const {
+    if (blockName.empty()) {
+        throw std::invalid_argument("Uniform block name must not be empty");
+    }
+    if (m_handle == 0 || m_gl == nullptr ||
+        m_gl->getUniformBlockIndex == nullptr ||
+        m_gl->uniformBlockBinding == nullptr) {
+        throw std::logic_error(
+            "Uniform block binding requires a valid program and OpenGL functions");
+    }
+
+    const GLuint index = m_gl->getUniformBlockIndex(m_handle, blockName.c_str());
+    if (index == GL_INVALID_INDEX) {
+        throw std::invalid_argument(
+            "Shader program has no active uniform block named: " + blockName);
+    }
+    m_gl->uniformBlockBinding(m_handle, index, bindingPoint);
+}
+
 GLint OpenGLShaderProgram::uniformLocation(const std::string& name) const {
     if (name.empty()) {
         throw std::invalid_argument("Uniform name must not be empty");
