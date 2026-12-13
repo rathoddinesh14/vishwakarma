@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstdint>
 #include <functional>
 #include <memory>
 #include <string>
@@ -22,6 +23,8 @@ struct WindowDesc {
     bool debugContext = false;
     /// Requested depth-buffer size; 24 bits by default.
     int depthBits = 24;
+    /// Whether the GLFW window has a window-manager frame. Disable for child embedding.
+    bool decorated = true;
 };
 
 /// Owns a GLFW window and its OpenGL context.
@@ -45,6 +48,10 @@ public:
     using ResizeCallback = std::function<void(int, int)>;
     void setResizeCallback(ResizeCallback cb);
     void setSize(int width, int height);
+
+    /// Reparents the GLFW window into a native child window.
+    /// On Linux this uses X11; the parent must belong to the same X display.
+    void setNativeParent(std::uintptr_t parent);
 
 private:
     friend struct ::vishwakarma::graphics::detail::WindowAccess;

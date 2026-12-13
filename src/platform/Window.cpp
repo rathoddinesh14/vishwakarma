@@ -11,6 +11,13 @@
 #include <thread>
 #include <utility>
 
+#if defined(__linux__)
+#  define GLFW_EXPOSE_NATIVE_X11
+#  include <GLFW/glfw3.h>
+#  include <GLFW/glfw3native.h>
+#  include <X11/Xlib.h>
+#endif
+
 /// GLFW-backed window lifecycle and callback implementation.
 namespace vishwakarma::platform::detail {
 namespace {
@@ -91,7 +98,6 @@ void requireOwnerThread(const WindowState& state) {
         throw std::logic_error("GLFW window used from a thread other than its owner");
     }
 }
-
 } // namespace
 
 WindowState::~WindowState() noexcept {
@@ -131,7 +137,9 @@ Window::Window(const WindowDesc& desc) {
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
     glfwWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, desc.debugContext ? GLFW_TRUE : GLFW_FALSE);
     glfwWindowHint(GLFW_RESIZABLE, desc.resizable ? GLFW_TRUE : GLFW_FALSE);
+    glfwWindowHint(GLFW_DECORATED, desc.decorated ? GLFW_TRUE : GLFW_FALSE);
     glfwWindowHint(GLFW_DEPTH_BITS, desc.depthBits);
+    glfwWindowHint(GLFW_VISIBLE, GLFW_TRUE);
 #if defined(__APPLE__)
     glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GLFW_TRUE);
 #endif
@@ -201,6 +209,29 @@ void Window::setSize(int width, int height) {
         throw std::invalid_argument("Window dimensions must be positive");
     }
     glfwSetWindowSize(m_state->window, width, height);
+}
+
+void Window::setNativeParent(std::uintptr_t parent) {
+    detail::requireOwnerThread(*m_state);
+    if (parent == 0U) {
+        throw std::invalid_argument("Native parent window handle must not be zero");
+    }
+
+#if defined(__linux__)
+    Display* display = glfwGetX11Display();
+    const ::Window child = glfwGetX11Window(m_state->window);
+    if (display == nullptr || child == 0U) {
+        throw std::runtime_error("Unable to retrieve the GLFW X11 display or window");
+    }
+
+    XReparentWindow(display, child, static_cast<::Window>(parent), 0, 0);
+    XMapWindow(display, child);
+    XFlush(display);
+#else
+    (void)parent;
+    throw std::runtime_error(
+        "Native X11 viewport embedding is supported only on Linux");
+#endif
 }
 
 } // namespace vishwakarma::platform
