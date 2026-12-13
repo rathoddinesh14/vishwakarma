@@ -17,6 +17,10 @@ find_package(Threads REQUIRED)
 vishwakarma_resolve_aryabhatta()
 vishwakarma_resolve_glfw()
 
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    find_package(X11 REQUIRED)
+endif()
+
 # Automatically discover Camera Core, Projection and Controller sources.
 file(
     GLOB_RECURSE VISHWAKARMA_CAMERA_SOURCES
@@ -61,15 +65,21 @@ target_link_libraries(vishwakarma_graphics
         OpenGL::GL
         Threads::Threads
 )
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    target_link_libraries(vishwakarma_graphics PRIVATE X11::X11)
+endif()
 target_compile_definitions(vishwakarma_graphics PRIVATE GLFW_INCLUDE_NONE=1)
 vishwakarma_set_warnings(vishwakarma_graphics)
+
+if(VISHWAKARMA_BUILD_TESTS)
+    include(CTest)
+endif()
 
 if(VISHWAKARMA_BUILD_SAMPLES)
     add_subdirectory(samples)
 endif()
 
 if(VISHWAKARMA_BUILD_TESTS)
-    include(CTest)
     add_subdirectory(tests)
 endif()
 

@@ -7,6 +7,7 @@ interactive rendering samples. Its public headers do not expose GLFW or OpenGL
 types.
 
 See [architecture](docs/architecture.md), [lifecycle](docs/lifecycle.md),
+[native window embedding](docs/native-window-embedding.md),
 [build instructions](docs/build.md), and the [roadmap](docs/roadmap.md).
 
 ## Requirements
@@ -83,7 +84,7 @@ lifetime rules, UBO/texture usage, diagnostics, and current limitations.
 ## Extraction inventory
 
 - `platform/Window`: GLFW window creation, OpenGL context setup, event polling,
-  buffer swapping, and framebuffer resize notifications.
+  buffer swapping, native parent embedding, and framebuffer resize notifications.
 - `graphics`: the minimal device contract, OpenGL device factory, and
   interleaved primitive vertex layout constant.
 - `backends/opengl`: GL function loading and OpenGL device implementation,
